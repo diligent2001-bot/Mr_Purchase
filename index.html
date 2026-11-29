@@ -219,6 +219,15 @@ details summary::-webkit-details-marker{display:none}
 @media (prefers-reduced-motion:reduce){.pop{animation:none}}
 .minutes li{margin-bottom:3px}
 .built.warnb{color:var(--y)}
+#app.meeting main{padding-bottom:28px}
+.canvas.mini{padding:10px 12px;gap:8px}
+.canvas.mini .ttlrow{display:flex;align-items:center;gap:8px;min-width:0}
+.canvas.mini .ttlrow>div{min-width:0;flex:1}
+.canvas.mini .ttlrow>div>b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.segs{display:grid;grid-template-columns:repeat(8,1fr);gap:3px}
+.segs i{height:5px;border-radius:3px;background:var(--line);transition:background .4s}
+.segs i.on{background:var(--g)}
+.resume{border:1.5px dashed var(--brand);background:var(--surface)}
 .fu{border:1.5px solid var(--brand);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--surface)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -449,7 +458,7 @@ const allAlerts=()=>orders.flatMap(o=>alerts(o).map(a=>({...a,o})));
 
 /* ============ router ============ */
 let R=ST.get('route',{s:'home'});
-function go(s,x={}){R={s,...x};ST.set('route',R);render();window.scrollTo({top:0})}
+function go(s,x={}){$('#toast').hidden=true;R={s,...x};ST.set('route',R);render();window.scrollTo({top:0})}
 function render(){const app=$('#app');app.lang=L;app.dir=L==='ar'?'rtl':'ltr';document.title=T('سيد مشتروات','Mr. Purchase');
   $('#appName').innerHTML=T('سيد مشتروات','Mr. Purchase')+'<span class="zh" lang="zh">采购先生</span>';$('#appSub').textContent=T('مدير مشروع طلبيتك من الصين','Project manager for your China order');
   $('#langBtn').innerHTML=ic('globe','i sm')+(L==='ar'?'EN':'ع');
@@ -457,11 +466,15 @@ function render(){const app=$('#app');app.lang=L;app.dir=L==='ar'?'rtl':'ltr';do
   const NAV=[['home','grid',T('طلبياتي','Orders'),0],['tasks','todo',T('المهام','Tasks'),nT],['alerts','bell',T('التنبيهات','Alerts'),nA],['more','book',T('المزيد','More'),0]];
   const cur=n=>R.s===n||(n==='home'&&['order','tool','new'].includes(R.s))||(n==='more'&&['lib','method'].includes(R.s));
   $('#bnav').innerHTML=NAV.map(n=>`<button type="button" data-nav="${n[0]}" ${cur(n[0])?'aria-current="page"':''}>${ic(n[1])}<span>${n[2]}</span>${n[3]?`<span class="badge">${n[3]}</span>`:''}</button>`).join('');
-  $$('#bnav button').forEach(b=>b.onclick=()=>{if(b.dataset.nav==='new')W=null;go(b.dataset.nav)});
+  $$('#bnav button').forEach(b=>b.onclick=()=>{if(b.dataset.nav==='new')return newMeeting();go(b.dataset.nav)});
+  app.classList.toggle('meeting',R.s==='new');document.querySelector('nav.bottom').hidden=R.s==='new';
   ({home:vHome,new:vNew,order:vOrder,tool:vTool,tasks:vTasks,alerts:vAlerts,more:vMore,lib:vLib,method:vMethod}[R.s]||vHome)($('#main'))}
 $('#langBtn').onclick=()=>{L=L==='ar'?'en':'ar';ST.set('lang',L);render()};
 
 /* ============ home (portfolio) ============ */
+function resumeHTML(){const d=ST.get('draft',null);if(!d||!d.i)return '';const sv=W;W=d;const n=QS().length;W=sv;
+  const nm=d.a.name||(d.a.cat?tr((CATS.find(c=>c.k===d.a.cat)||CATS[13]).n):T('طلبية جديدة','New order'));
+  return `<div class="card resume"><div class="mgr"><span class="av" aria-hidden="true">采</span><div style="flex:1;min-width:0"><b>${T('اجتماع بدء لم يكتمل','Unfinished kick-off meeting')}</b><div class="small muted">${esc(nm)} · ${T(`السؤال ${Math.min(d.i+1,n)} من ${n}`,`question ${Math.min(d.i+1,n)} of ${n}`)}</div></div></div><div class="row"><button class="btn sm" type="button" id="dGo">${T('أكمل الاجتماع','Continue the meeting')}</button><button class="skip" type="button" id="dDel">${T('احذفه','Discard it')}</button></div></div>`}
 function vHome(m){
   const open=orders.filter(o=>!o.closed),closed=orders.filter(o=>o.closed);
   const nT=open.flatMap(o=>o.tasks).filter(t=>!t.done&&t.due<=today()).length,nA=allAlerts().filter(a=>a.l!=='b').length;
@@ -469,12 +482,14 @@ function vHome(m){
     return `<button class="card order" type="button" data-open="${o.id}"><div class="between" style="align-items:flex-start"><div><b>${esc(o.name)}</b> ${o.example?`<span class="example">${T('مثال','example')}</span>`:''}<div class="small muted">${tr(catOf(o).n)} · ${o.qty.toLocaleString('en-US')} ${T('قطعة','units')} · ${T('الوصول','ETA')} ${fd(p.fore)}</div></div><span class="status s-${sc}">${sl}</span></div>
     <div class="prog"><span style="width:${p.pct}%"></span></div>${nt&&!o.closed?`<div class="small row" style="flex-wrap:nowrap;align-items:flex-start">${ic('todo','i sm')}<span>${esc(tt(nt.t))}</span></div>`:''}</button>`};
   m.innerHTML=`<div class="between"><h2>${T('طلبياتي','My orders')}</h2><span class="xs muted">${T('محفظة المشاريع','Project portfolio')}</span></div>
+   ${resumeHTML()}
    <div class="tiles"><div class="kpi"><b>${open.length}</b><span>${T('طلبيات مفتوحة','open orders')}</span></div><button class="kpi" type="button" data-nav2="tasks"><b class="${nT?'late':''}">${nT}</b><span>${T('مهام اليوم والمتأخرة','tasks due now')}</span></button><button class="kpi" type="button" data-nav2="alerts"><b class="${nA?'late':''}">${nA}</b><span>${T('تنبيهات','alerts')}</span></button></div>
    ${open.map(card).join('')||`<div class="card" style="text-align:center;align-items:center">${ic('box','i lg')}<b>${T('لا توجد طلبيات مفتوحة','No open orders')}</b><span class="small muted">${T('أنشئ أول طلبية في أقل من دقيقة','Create your first order in under a minute')}</span></div>`}
    <button class="btn wide" type="button" id="bNew">${ic('plus')}${T('طلبية جديدة','New order')}</button>
    ${closed.length?`<h3>${T('مكتملة','Closed')}</h3>${closed.map(card).join('')}`:''}
    <div class="alert b small">${ic('shield','i sm')}<span>${T('بياناتك في جهازك فقط. الأداة مجانية ومعلوماتية، ولا تشتري أو تدفع نيابة عنك.','Your data stays on your device. The tool is free and informational; it never buys or pays for you.')}</span></div>`;
-  $$('[data-open]').forEach(b=>b.onclick=()=>go('order',{id:b.dataset.open}));$$('[data-nav2]').forEach(b=>b.onclick=()=>go(b.dataset.nav2));$('#bNew').onclick=()=>{W=null;go('new')};
+  $$('[data-open]').forEach(b=>b.onclick=()=>go('order',{id:b.dataset.open}));$$('[data-nav2]').forEach(b=>b.onclick=()=>go(b.dataset.nav2));$('#bNew').onclick=newMeeting;
+  if($('#dGo'))$('#dGo').onclick=()=>{W=ST.get('draft',null);go('new')};if($('#dDel'))$('#dDel').onclick=()=>{endMeeting();render()};
 }
 
 /* ============ kick-off meeting (initiating + planning by conversation) ============ */
@@ -484,6 +499,9 @@ const SRC=()=>T('متوسط تقريبي، وسيُحدَّث من تجارب ا
 const ARTS=[['charter',{ar:'الميثاق',en:'Charter'}],['wbs',{ar:'هيكل العمل',en:'WBS'}],['gantt',{ar:'جانت',en:'Gantt'}],['assume',{ar:'سجل الافتراضات',en:'Assumption log'}],['stake',{ar:'RACI',en:'RACI'}],['budget',{ar:'الميزانية',en:'Budget'}],['quality',{ar:'خطة الجودة',en:'Quality plan'}],['risks',{ar:'سجل المخاطر',en:'Risk register'}]];
 const PHC=['var(--pg-init)','var(--pg-plan)','var(--pg-exec)','var(--pg-close)'];
 let W=null;
+const freshW=()=>({i:0,a:{start:today()},arts:[],built:[],last:''});
+function newMeeting(){W=freshW();ST.set('draft',null);go('new')}
+function endMeeting(){W=null;ST.set('draft',null)}
 function fillW(w){return {...w,cat:w.cat||'other',qty:w.qty||0,type:w.type||'stock',route:w.route||'port',start:w.start||today()}}
 function QS(){const w=W.a;return [
  {id:'cat',sec:'head',arts:['charter','wbs'],ask:T('أهلًا، أنا سيد مشتروات، مدير مشروع طلبيتك. لنبدأ: ماذا تشتري؟','Hello, I am Mr. Purchase, your order’s project manager. Let’s start: what are you buying?'),kind:'tiles',cols:3,
@@ -547,8 +565,13 @@ function canvasHTML(o,a,arts,last){
   if(arts.includes('quality'))h+=`<div class="cv-row"><b>${T('الجودة','Quality')}</b><div class="row xs">${Object.keys(GATES).map((g,i)=>`<span class="row" style="gap:3px;color:var(--g)">${ic('shield','i sm')}${i+1}</span>`).join('')}<span class="muted">${a.inspector?T('الفاحص: ','inspector: ')+({me:T('أنت','you'),agent:T('الوكيل','agent'),company:T('شركة فحص','inspection company'),none:T('لا أحد ⚠️','nobody ⚠️')}[a.inspector]):''}</span></div></div>`;
   return `<div class="canvas">${h}</div>`;
 }
+function canvasMini(o,a,arts,last){const p=sched(o),on=k=>arts.includes(k);
+  const arr=on('gantt')?` · ${T("الوصول","arrival")} <b class="${o.target&&o.target<p.fore?'late':''}">${fd(p.fore)}</b>`:'';
+  return `<div class="canvas mini ${last?'pop':''}"><div class="between" style="flex-wrap:nowrap"><div class="ttlrow">${ic(a.cat?catOf(o).ic:'charter','i')}<div><b>${a.cat?esc(a.name||tr(catOf(o).n)):T('خطة مشروعك','Your project plan')}</b><div class="xs muted">${arts.length}/${ARTS.length} ${T('أدوات جاهزة','tools ready')}${arr}</div></div></div><button class="chipbtn" type="button" id="cvT">${T('اعرض الخطة','Show plan')}</button></div>
+   <div class="segs" title="${esc(ARTS.map(([k,n])=>(on(k)?'✓ ':'○ ')+tr(n)).join(' · '))}">${ARTS.map(([k])=>`<i class="${on(k)?'on':''}"></i>`).join('')}</div></div>`}
 function vNew(m){
-  if(!W)W={i:0,a:{start:today()},arts:[],built:[],last:''};
+  if(!W)W=ST.get('draft',null)||freshW();
+  ST.set('draft',W);
   const qs=QS();
   if(W.i>=qs.length)return vMinutes(m);
   const q=qs[W.i],a=W.a,tmp=newOrder(fillW(a));
@@ -564,13 +587,14 @@ function vNew(m){
   const ask=typeof q.ask==='function'?q.ask():q.ask;
   m.innerHTML=`<div class="between"><button class="chipbtn" type="button" id="mX">${BK()}${T('إلغاء','Cancel')}</button><span class="xs muted">${T('اجتماع بدء المشروع','Kick-off meeting')} · ${W.i+1}/${qs.length}</span></div>
    <div class="prog"><span style="width:${(W.i)/qs.length*100}%"></span></div>
-   ${canvasHTML(tmp,a,W.arts,W.last)}
+   ${ST.get('cvOpen',false)?canvasHTML(tmp,a,W.arts,W.last).replace('<div class="canvas">',`<div class="canvas"><button class="chipbtn" type="button" id="cvT" style="align-self:flex-end">${T('أخفِ الخطة','Hide plan')}</button>`):canvasMini(tmp,a,W.arts,W.last)}
    ${W.built.length?`<div class="built ${W.built[W.built.length-1].startsWith('⚠')?'warnb':''}">${ic('check','i sm')}<span>${esc(W.built[W.built.length-1])}</span></div>`:''}
    <div class="mgr"><span class="av" aria-hidden="true">采</span><div class="bubble"><span class="xs muted">${T('سيد مشتروات · مدير المشروع','Mr. Purchase · project manager')}</span><div class="q">${ask}</div>${sugV!=null?`<div class="sug">💡 <span>${T('المقترح: ','Suggested: ')}<b>${sugV} ${esc(q.unit)}</b>. ${SRC()}.</span></div>`:''}</div></div>
    ${body}
    <div class="between">${W.i?`<button class="skip" type="button" id="mBack">${T('السؤال السابق','Previous question')}</button>`:'<span></span>'}${q.skip?`<button class="skip" type="button" id="mSkip">${q.skip}</button>`:''}</div>`;
   const next=val=>{if(val!==undefined)a[q.id]=val;W.built.push(q.built());(q.arts||[]).forEach(x=>{if(!W.arts.includes(x))W.arts.push(x)});W.last=q.sec;W.i++;vNew(m);window.scrollTo({top:0})};
-  $('#mX').onclick=()=>{W=null;go('home')};
+  $('#mX').onclick=()=>{endMeeting();go('home')};
+  $('#cvT').onclick=()=>{ST.set('cvOpen',!ST.get('cvOpen',false));W.last='';vNew(m)};
   if($('#mBack'))$('#mBack').onclick=()=>{W.i--;W.built.pop();vNew(m)};
   if($('#mSkip'))$('#mSkip').onclick=()=>{if(q.kind==='multi')return next([]);next(q.skipVal!==undefined?q.skipVal:'')};
   $$('.tile[data-v]').forEach(b=>b.onclick=()=>{const v=b.dataset.v;
@@ -586,7 +610,7 @@ function vNew(m){
   if($('#txOk'))$('#txOk').onclick=()=>next($('#txIn').value.trim());
 }
 function vMinutes(m){
-  const a=W.a,o=newOrder(fillW(a)),p=sched(o),c=costCalc(o);
+  ST.set('draft',W);const a=W.a,o=newOrder(fillW(a)),p=sched(o),c=costCalc(o);
   const L=(k,v)=>`<li><b>${k}:</b> ${v}</li>`;
   const insp={me:T('أنت','you'),agent:T('الوكيل','the agent'),company:T('شركة فحص','an inspection company'),none:T('لا أحد','nobody')};
   m.innerHTML=`<div class="between"><button class="chipbtn" type="button" id="mBack2">${BK()}${T('تعديل','Edit')}</button><span class="xs muted">${T('اجتماع بدء المشروع','Kick-off meeting')}</span></div>
@@ -605,7 +629,7 @@ function vMinutes(m){
    <div class="alert b small">${ic('report','i sm')}<span>${T(`أنشأتُ ${o.tasks.length} مهمة، و${o.risks.length} خطرًا في السجل، و3 بوابات جودة. من الآن أنت تجيب على أسئلة المتابعة فقط، وأنا أدير الخطة.`,`I created ${o.tasks.length} tasks, ${o.risks.length} risks and 3 quality gates. From now on you only answer status questions; I manage the plan.`)}</span></div>
    <button class="btn wide" type="button" id="mGo">${ic('check')}${T('اعتمد الخطة وابدأ المشروع','Approve the plan and start')}</button>`;
   $('#mBack2').onclick=()=>{W.i=QS().length-1;W.built.pop();vNew(m)};
-  $('#mGo').onclick=()=>{orders.unshift(o);save();W=null;go('order',{id:o.id,fresh:1})};
+  $('#mGo').onclick=()=>{orders.unshift(o);save();endMeeting();go('order',{id:o.id,fresh:1})};
 }
 
 /* ============ status meeting (executing & monitoring by conversation) ============ */
