@@ -1,4 +1,4 @@
-# طلبيتي · MyOrder
+# سيد مشتروات · 采购先生 · Mr. Purchase
 
 أداة مجانية ومعلوماتية تساعد التاجر على إدارة طلبيته من الصين كمشروع.
 A free, informational tool that helps a trader manage an order from China as a project.
