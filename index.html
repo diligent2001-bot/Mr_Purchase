@@ -15,35 +15,53 @@
   --g:#2e7046; --g-soft:#e1ead8; --y:#8a5f0c; --y-soft:#f5e6c2; --r:#b0362b; --r-soft:#f5ddd5;
   --pg-init:#6b5a9e; --pg-plan:#1c59bc; --pg-exec:#2c7462; --pg-close:#ad5a2e;
   --seal:#b0362b; --seal-ink:#fbf3e6; --warm:#f9aa72;
-  --stem:#5b7c3f; --leaf1:#4f8a3c; --leaf2:#6fa44e; --leaf3:#9cc57a; --vine-bg:#e6dcca;
-  --vine-w:26px;
+  --stem:#4d6a35; --leaf1:#3f7a4c; --leaf2:#5f8f3f; --leaf3:#8db36a; --leafd:#24452c; --vein:#2a4a2c; --bamboo:#9aa173; --gourd1:#e2bd66; --gourd2:#b07d2c; --vine-bg:#e6dbc6;
+  --vine-w:clamp(56px,16.667vw,240px);
   --f-ar:"IBM Plex Sans Arabic","Segoe UI","Noto Sans Arabic","Geeza Pro",Tahoma,sans-serif; --f-en:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; --f-zh:"PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",sans-serif;
 }
-@media (min-width:600px){:root{--vine-w:44px}}
-@media (min-width:900px){:root{--vine-w:84px}}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#1a1814; --surface:#24211c; --fg:#ece3d2; --muted:#a69b88; --line:#3a352c;
   --brand:#82a6ec; --brand-soft:#232f45; --brand-ink:#10151f;
   --g:#88c79a; --g-soft:#1c2c20; --y:#e6be63; --y-soft:#33290f; --r:#f08b7c; --r-soft:#3a201b;
   --pg-init:#b6a6e6; --pg-plan:#82a6ec; --pg-exec:#73c6b0; --pg-close:#eba27a;
   --seal:#c4473a; --seal-ink:#fbf3e6; --warm:#f9aa72;
-  --stem:#6f9152; --leaf1:#5f9a4a; --leaf2:#7fb25e; --leaf3:#a7cf86; --vine-bg:#1f1d18; color-scheme:dark}}
+  --stem:#7d9a5e; --leaf1:#4f8a5b; --leaf2:#6f9d4f; --leaf3:#9cc27a; --leafd:#1c3322; --vein:#a9c98d; --bamboo:#6d7352; --gourd1:#d7b05a; --gourd2:#9a6c26; --vine-bg:#1f1c17; color-scheme:dark}}
 :root[data-theme="dark"]{
   --bg:#1a1814; --surface:#24211c; --fg:#ece3d2; --muted:#a69b88; --line:#3a352c;
   --brand:#82a6ec; --brand-soft:#232f45; --brand-ink:#10151f;
   --g:#88c79a; --g-soft:#1c2c20; --y:#e6be63; --y-soft:#33290f; --r:#f08b7c; --r-soft:#3a201b;
   --pg-init:#b6a6e6; --pg-plan:#82a6ec; --pg-exec:#73c6b0; --pg-close:#eba27a;
   --seal:#c4473a; --seal-ink:#fbf3e6; --warm:#f9aa72;
-  --stem:#6f9152; --leaf1:#5f9a4a; --leaf2:#7fb25e; --leaf3:#a7cf86; --vine-bg:#1f1d18; color-scheme:dark}
+  --stem:#7d9a5e; --leaf1:#4f8a5b; --leaf2:#6f9d4f; --leaf3:#9cc27a; --leafd:#1c3322; --vein:#a9c98d; --bamboo:#6d7352; --gourd1:#d7b05a; --gourd2:#9a6c26; --vine-bg:#1f1c17; color-scheme:dark}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{background:var(--bg);color:var(--fg);padding-right:var(--vine-w)}
-.vine{position:fixed;top:0;bottom:0;right:0;width:var(--vine-w);z-index:7;pointer-events:none;overflow:hidden;background:var(--vine-bg);border-left:1px solid var(--line)}
+body{background:var(--bg);color:var(--fg)}
+/* Home only: a right margin (1/6 of the page) mounted like a painting scroll, holding a gourd vine on a bamboo pole in ink-wash style */
+body.withvine{padding-right:var(--vine-w)}
+.vine{position:fixed;top:0;bottom:0;right:0;width:var(--vine-w);z-index:7;pointer-events:none;overflow:hidden;background:var(--vine-bg);box-shadow:inset 1px 0 0 var(--line),inset 4px 0 0 var(--vine-bg),inset 5px 0 0 var(--line);display:none}
+body.withvine .vine{display:block}
 .vine svg{display:block;width:100%;height:100%}
-.vine .st{fill:none;stroke:var(--stem);stroke-linecap:round;stroke-linejoin:round}
-.vine .l1{fill:var(--leaf1)} .vine .l2{fill:var(--leaf2)} .vine .l3{fill:var(--leaf3)}
-.vine .rib{fill:none;stroke:var(--stem);stroke-width:.7;opacity:.55}
-@media (min-width:900px){body{padding-right:0}body nav.bottom{right:0}.vine{right:auto;left:calc(50% + 368px);background:transparent;border-left:0}}
+.vine .stem{fill:var(--stem)} .vine .ink{fill:var(--leafd);opacity:.28}
+.vine .tw{fill:none;stroke:var(--stem);stroke-linecap:round}
+.vine .l1{fill:var(--leaf1)} .vine .l2{fill:var(--leaf2)} .vine .l3{fill:var(--leaf3)} .vine .ld{fill:var(--leafd);opacity:.32}
+.vine .vn{fill:none;stroke:var(--vein);stroke-linecap:round;opacity:.5}
+.vine .bam{fill:var(--bamboo);opacity:.55} .vine .bj{fill:none;stroke:var(--stem);opacity:.45}
+.vine .gs{stop-color:var(--gourd1)} .vine .ge{stop-color:var(--gourd2)}
+.vine .fl{fill:#fbf6ea;opacity:.95} .vine .fc{fill:var(--gourd1)}
+.vine .sealb{fill:var(--seal)} .vine .sealt{fill:var(--seal-ink);font-family:var(--f-zh);font-weight:600}
+/* small Chinese touches: a brush stroke under page titles, a meander (回纹) band on windows */
+h2.brush{display:flex;flex-direction:column;gap:2px}
+h2.brush::after{content:"";width:58px;height:7px;background:var(--seal);opacity:.8;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 8'%3E%3Cpath d='M1 5C10 2 24 1.5 38 2.6S55 4 59 3.2C56 6 46 6.6 34 6.3S8 6.8 1 5Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 8'%3E%3Cpath d='M1 5C10 2 24 1.5 38 2.6S55 4 59 3.2C56 6 46 6.6 34 6.3S8 6.8 1 5Z'/%3E%3C/svg%3E") center/100% 100% no-repeat}
+.meander{height:9px;background:var(--seal);opacity:.75;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 9'%3E%3Cpath fill='none' stroke='black' stroke-width='1.4' d='M0 8.3H6V2.3H12V5.3H9V3.8'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.4' d='M6 8.3H18'/%3E%3C/svg%3E") left/18px 9px repeat-x;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 9'%3E%3Cpath fill='none' stroke='black' stroke-width='1.4' d='M0 8.3H6V2.3H12V5.3H9V3.8'/%3E%3Cpath fill='none' stroke='black' stroke-width='1.4' d='M6 8.3H18'/%3E%3C/svg%3E") left/18px 9px repeat-x}
+/* windows (popups) sit above the whole page, margin included */
+.pop-wrap{position:fixed;inset:0;z-index:40;background:color-mix(in srgb,#14110c 48%,transparent);display:flex;align-items:flex-end;justify-content:center;padding:max(12px,env(safe-area-inset-top,0px)) max(0px,env(safe-area-inset-right,0px)) 0 max(0px,env(safe-area-inset-left,0px))}
+.sheet{background:var(--surface);color:var(--fg);width:100%;max-width:460px;max-height:86vh;overflow:auto;border-radius:20px 20px 0 0;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;box-shadow:0 -8px 30px rgba(0,0,0,.18);animation:up .28s ease-out}
+.sheet .meander{margin:0 -16px;border-radius:20px 20px 0 0}
+@media (min-width:600px){.pop-wrap{align-items:center}.sheet{border-radius:20px}.sheet .meander{border-radius:20px 20px 0 0}}
+@keyframes up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.sheet{animation:none}}
+.todo-row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font:inherit;color:inherit;background:none;border-inline:0;border-top:0;text-align:start;cursor:pointer;width:100%}
+.todo-row:last-child{border-bottom:0}
 .logo.seal{background:var(--seal);color:var(--seal-ink);border-radius:7px;box-shadow:inset 0 0 0 2px var(--seal),inset 0 0 0 3px color-mix(in srgb,var(--seal-ink) 55%,transparent);font-family:var(--f-zh);font-size:19px;font-weight:600;line-height:1}
 .bar .ttl b .zh{font-size:.72rem;font-weight:500;color:var(--muted);margin-inline-start:6px}
 .credit{display:flex;align-items:center;gap:8px;font-size:.76rem;color:var(--muted)}
@@ -60,7 +78,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .bar .ttl span{font-size:.75rem;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chipbtn{font:inherit;font-size:.8rem;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:999px;padding:4px 10px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
 main{flex:1;padding:16px max(16px,env(safe-area-inset-right,0px)) 100px max(16px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:14px}
-nav.bottom{position:fixed;bottom:0;left:0;right:var(--vine-w);z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.bottom{position:fixed;bottom:0;left:0;right:0;z-index:6;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav.bottom .in{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 nav.bottom button{font:inherit;font-size:.74rem;border:0;background:transparent;color:var(--muted);padding:8px 2px 9px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;position:relative}
 nav.bottom button[aria-current=page]{color:var(--brand);font-weight:700}
@@ -230,6 +248,7 @@ details summary::-webkit-details-marker{display:none}
 .resume{border:1.5px dashed var(--brand);background:var(--surface)}
 .fu{border:1.5px solid var(--brand);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;background:var(--surface)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+body.withvine nav.bottom{right:var(--vine-w)}
 </style>
 </head>
 <body style="margin:0">
@@ -467,7 +486,7 @@ function render(){const app=$('#app');app.lang=L;app.dir=L==='ar'?'rtl':'ltr';do
   const cur=n=>R.s===n||(n==='home'&&['order','tool','new'].includes(R.s))||(n==='more'&&['lib','method'].includes(R.s));
   $('#bnav').innerHTML=NAV.map(n=>`<button type="button" data-nav="${n[0]}" ${cur(n[0])?'aria-current="page"':''}>${ic(n[1])}<span>${n[2]}</span>${n[3]?`<span class="badge">${n[3]}</span>`:''}</button>`).join('');
   $$('#bnav button').forEach(b=>b.onclick=()=>{if(b.dataset.nav==='new')return newMeeting();go(b.dataset.nav)});
-  app.classList.toggle('meeting',R.s==='new');document.querySelector('nav.bottom').hidden=R.s==='new';
+  app.classList.toggle('meeting',R.s==='new');document.body.classList.toggle('withvine',R.s==='home');later(drawVine);document.querySelector('nav.bottom').hidden=R.s==='new';
   ({home:vHome,new:vNew,order:vOrder,tool:vTool,tasks:vTasks,alerts:vAlerts,more:vMore,lib:vLib,method:vMethod}[R.s]||vHome)($('#main'))}
 $('#langBtn').onclick=()=>{L=L==='ar'?'en':'ar';ST.set('lang',L);render()};
 
@@ -475,13 +494,27 @@ $('#langBtn').onclick=()=>{L=L==='ar'?'en':'ar';ST.set('lang',L);render()};
 function resumeHTML(){const d=ST.get('draft',null);if(!d||!d.i)return '';const sv=W;W=d;const n=QS().length;W=sv;
   const nm=d.a.name||(d.a.cat?tr((CATS.find(c=>c.k===d.a.cat)||CATS[13]).n):T('طلبية جديدة','New order'));
   return `<div class="card resume"><div class="mgr"><span class="av" aria-hidden="true">采</span><div style="flex:1;min-width:0"><b>${T('اجتماع بدء لم يكتمل','Unfinished kick-off meeting')}</b><div class="small muted">${esc(nm)} · ${T(`السؤال ${Math.min(d.i+1,n)} من ${n}`,`question ${Math.min(d.i+1,n)} of ${n}`)}</div></div></div><div class="row"><button class="btn sm" type="button" id="dGo">${T('أكمل الاجتماع','Continue the meeting')}</button><button class="skip" type="button" id="dDel">${T('احذفه','Discard it')}</button></div></div>`}
+function todayPop(){const td=today();if(ST.get('popDay','')===td||$('.pop-wrap'))return;
+  const rank={r:0,y:1,g:2},open=orders.filter(o=>!o.closed).map(o=>{const p=sched(o);return {o,st:status(o,p)[0],t:nextTasks(o,1)[0]}}).filter(x=>x.t).sort((a,b)=>rank[a.st]-rank[b.st]||(a.t.due<b.t.due?-1:1));
+  if(!open.length)return;ST.set('popDay',td);
+  const due=t=>t.due<td?`<span class="due od">${T('متأخرة','overdue')}</span>`:t.due===td?`<span class="due td">${T('اليوم','today')}</span>`:`<span class="due">${fd(t.due)}</span>`;
+  const w=document.createElement('div');w.className='pop-wrap';w.setAttribute('role','dialog');w.setAttribute('aria-modal','true');w.setAttribute('aria-label',T('المطلوب اليوم','Today'));
+  w.innerHTML=`<div class="sheet"><div class="meander"></div><div class="mgr"><span class="av" aria-hidden="true">采</span><div><span class="xs muted">${T('سيد مشتروات · مدير المشروع','Mr. Purchase · project manager')}</span><div style="font-size:1.12rem;font-weight:700;line-height:1.4">${T('هذا المطلوب منك اليوم','Here is what needs you today')}</div></div></div>
+   <div>${open.map((x,i)=>`<button class="todo-row" type="button" data-po="${x.o.id}"><span class="status s-${x.st}" style="padding:2px 6px" aria-hidden="true"></span><span><b>${esc(x.o.name)}</b><br><span class="small">${esc(tt(x.t.t))}</span></span>${due(x.t)}</button>`).join('')}</div>
+   <div class="row" style="justify-content:space-between"><button class="btn" type="button" id="popGo">${T('ابدأ بالأولى','Start with the first')}</button><button class="skip" type="button" id="popLater">${T('لاحقًا','Later')}</button></div></div>`;
+  document.body.appendChild(w);const close=()=>w.remove();
+  w.onclick=e=>{if(e.target===w)close()};$('#popLater').onclick=close;
+  $('#popGo').onclick=()=>{close();go('order',{id:open[0].o.id})};
+  w.querySelectorAll('[data-po]').forEach(b=>b.onclick=()=>{close();go('order',{id:b.dataset.po})});
+  w.addEventListener('keydown',e=>{if(e.key==='Escape')close()});$('#popGo').focus()}
 function vHome(m){
+  later(todayPop);
   const open=orders.filter(o=>!o.closed),closed=orders.filter(o=>o.closed);
   const nT=open.flatMap(o=>o.tasks).filter(t=>!t.done&&t.due<=today()).length,nA=allAlerts().filter(a=>a.l!=='b').length;
   const card=o=>{const p=sched(o),[sc,sl]=status(o,p),nt=nextTasks(o,1)[0];
     return `<button class="card order" type="button" data-open="${o.id}"><div class="between" style="align-items:flex-start"><div><b>${esc(o.name)}</b> ${o.example?`<span class="example">${T('مثال','example')}</span>`:''}<div class="small muted">${tr(catOf(o).n)} · ${o.qty.toLocaleString('en-US')} ${T('قطعة','units')} · ${T('الوصول','ETA')} ${fd(p.fore)}</div></div><span class="status s-${sc}">${sl}</span></div>
     <div class="prog"><span style="width:${p.pct}%"></span></div>${nt&&!o.closed?`<div class="small row" style="flex-wrap:nowrap;align-items:flex-start">${ic('todo','i sm')}<span>${esc(tt(nt.t))}</span></div>`:''}</button>`};
-  m.innerHTML=`<div class="between"><h2>${T('طلبياتي','My orders')}</h2><span class="xs muted">${T('محفظة المشاريع','Project portfolio')}</span></div>
+  m.innerHTML=`<div class="between"><h2 class="brush">${T('طلبياتي','My orders')}</h2><span class="xs muted">${T('محفظة المشاريع','Project portfolio')}</span></div>
    ${resumeHTML()}
    <div class="tiles"><div class="kpi"><b>${open.length}</b><span>${T('طلبيات مفتوحة','open orders')}</span></div><button class="kpi" type="button" data-nav2="tasks"><b class="${nT?'late':''}">${nT}</b><span>${T('مهام اليوم والمتأخرة','tasks due now')}</span></button><button class="kpi" type="button" data-nav2="alerts"><b class="${nA?'late':''}">${nA}</b><span>${T('تنبيهات','alerts')}</span></button></div>
    ${open.map(card).join('')||`<div class="card" style="text-align:center;align-items:center">${ic('box','i lg')}<b>${T('لا توجد طلبيات مفتوحة','No open orders')}</b><span class="small muted">${T('أنشئ أول طلبية في أقل من دقيقة','Create your first order in under a minute')}</span></div>`}
@@ -902,25 +935,44 @@ function vMethod(m){
 /* ============ look: Taheel logo, climbing vine ============ */
 const TAHEEL=`<svg viewBox="60 140 390 225" role="img" aria-label="Taheel"><path fill="#1c59bc" d="M68 170Q118 214 152 236L250 155Q205 226 156 270Q108 222 68 170Z"/><path fill="#1c59bc" d="M440 170Q390 214 356 236L258 155Q303 226 352 270Q400 222 440 170Z"/><g fill="#f9aa72"><circle cx="150" cy="181" r="20"/><circle cx="358" cy="181" r="20"/><circle cx="254" cy="232" r="20"/><rect x="224" y="279" width="60" height="80"/><path d="M152 274h14l-2 84z"/><path d="M339 274h14l-12 84z"/></g></svg>`;
 function credit(){return `<div class="credit">${TAHEEL}<span>${T('صمّم المشروع وأعدّه <b>عبدالرحمن آدم</b>.<br>التنفيذ البرمجي فقط: <b>تأهيل للإعداد المهني</b> · الإصدار 2.2','Project designed and prepared by <b>Abdalrahman Adam</b>.<br>Software development only: <b>Taheel Professional Preparation</b> · v2.2')}</span></div>`}
-let vineW=0;
-function drawVine(){const el=$('#vine');if(!el)return;const w=el.clientWidth;if(!w||w===vineW)return;vineW=w;
-  const h=Math.max(innerHeight,screen.height||0,900)+40,k=w/84,big=w>=60;
-  let seed=20261129;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
-  const cx=w*.5,amp=w*.17,per=Math.max(120,230*k),L=Math.max(10,25*k),f=n=>n.toFixed(1);
-  const X=(y,ph)=>cx+amp*Math.sin(y/per*6.283+ph)+amp*.35*Math.sin(y/(per*.41)+ph*2);
-  const stem=(ph,sw)=>{let d='';for(let y=h;y>=-8;y-=5)d+=(d?'L':'M')+f(X(y,ph))+' '+y;return `<path class="st" stroke-width="${sw}" d="${d}"/>`};
-  let g=stem(0,Math.max(1.4,2.6*k));if(big)g+=stem(2.2,1.1);
-  const leaf=`M0 0C${f(L*.28)} ${f(-L*.44)} ${f(L*.74)} ${f(-L*.4)} ${f(L)} 0C${f(L*.72)} ${f(L*.3)} ${f(L*.28)} ${f(L*.34)} 0 0Z`,rib=`M0 0Q${f(L*.5)} ${f(-L*.05)} ${f(L*.9)} 0`;
-  let side=1;
-  for(let y=h-L*1.2;y>L*.6;y-=L*(1.7+rnd()*.9)){const x=X(y,0),top=y<h*.12;
-    const a=side>0?-(22+rnd()*42):180+(22+rnd()*42),sc=(top?.6+.35*(y/(h*.12)):.85+rnd()*.3),cl=top?'l3':['l1','l2','l1','l3'][Math.floor(rnd()*4)];
-    g+=`<g transform="translate(${f(x)} ${f(y)}) rotate(${f(a)}) scale(${f(sc)})" opacity="${f(.8+rnd()*.18)}"><path class="${cl}" d="${leaf}"/>${big?`<path class="rib" d="${rib}"/>`:''}</g>`;
-    if(big&&rnd()<.22){const tx=X(y-L*.8,0),dir=side>0?1:-1,r=L*.32;g+=`<path class="st" stroke-width=".9" d="M${f(tx)} ${f(y-L*.8)}q${f(dir*r*1.4)} ${f(-r*1.6)} ${f(dir*r*2.4)} ${f(-r*.4)}q${f(dir*r*.7)} ${f(r*.9)} ${f(-dir*r*.3)} ${f(r*1.1)}q${f(-dir*r*.6)} ${f(-r*.2)} ${f(-dir*r*.1)} ${f(-r*.7)}"/>`}
-    side=-side}
-  el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMin slice">${g}</svg>`}
+let vineK='';
+/* Gourd vine (葫芦, a sign of good fortune) climbing a bamboo pole, drawn as ink-wash: tapered brush stems, layered leaves, curling tendrils, a few gourds and a painter's seal. Seeded, so it looks the same every time. */
+function drawVine(){const el=$('#vine');if(!el)return;const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;const key=w+'x'+Math.round(h/80);if(key===vineK)return;vineK=key;
+  let seed=1688;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,f=n=>n.toFixed(1);
+  const k=Math.min(1.25,Math.max(.62,w/150)),L=34*k,px=w*.58,amp=w*.2,per=230*Math.max(.7,k);
+  const X=y=>px+amp*Math.sin(y/per*6.283+.6)+amp*.25*Math.sin(y/(per*.37));
+  let g='';
+  // bamboo pole with joints
+  const bw=Math.max(3,5.5*k);for(let y=h+20;y>-40;y-=Math.round(118*k+rnd()*30)){const top=y-Math.round(112*k);g+=`<rect class="bam" x="${f(px-bw/2)}" y="${f(top+2)}" width="${f(bw)}" height="${f(y-top-3)}" rx="${f(bw/2)}"/><path class="bj" stroke-width="${f(Math.max(.8,1.2*k))}" d="M${f(px-bw*.8)} ${f(top+1)}q${f(bw*.8)} -2 ${f(bw*1.6)} 0"/>`}
+  // tapered brush stroke along a centre line
+  const brush=(pts,w0,w1,cls)=>{const n=pts.length,Lft=[],Rt=[];for(let i=0;i<n;i++){const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy)||1,t=i/(n-1),wd=(w0+(w1-w0)*t)*(1+.18*Math.sin(i*.7))/2;Lft.push([pts[i][0]-dy/d*wd,pts[i][1]+dx/d*wd]);Rt.push([pts[i][0]+dy/d*wd,pts[i][1]-dx/d*wd])}
+    return `<path class="${cls}" d="M${Lft.map(p=>f(p[0])+' '+f(p[1])).join('L')}L${Rt.reverse().map(p=>f(p[0])+' '+f(p[1])).join('L')}Z"/>`};
+  const main=[];for(let y=h+10;y>=h*.02;y-=4)main.push([X(y),y]);
+  g+=brush(main,Math.max(2.6,5.2*k),Math.max(.8,1.2*k),'stem');
+  g+=brush(main.map(p=>[p[0]+1.2*k,p[1]]),Math.max(1.2,2.4*k),.4,'ink');
+  // a gourd leaf: heart-shaped with five soft lobes, two ink layers and veins
+  const leafPath=(R)=>{let d='';for(let i=0;i<=48;i++){const t=i/48*6.283,notch=1-.42*Math.exp(-Math.pow(t-3.1416,2)/.05),r=R*(1+.1*Math.cos(5*t))*(.92+.08*Math.cos(t))*notch;d+=(i?'L':'M')+f(R+r*Math.cos(t))+' '+f(r*Math.sin(t))}return d+'Z'};
+  const leaf=(x,y,ang,sz,cls)=>{const R=L*.5*sz,b=R*.42;let v='';[0,.62,-.62,1.25,-1.25].forEach(a=>{const ex=R+R*.8*Math.cos(a*1.15),ey=R*.8*Math.sin(a*1.15);v+=`M${f(b)} 0Q${f((b+ex)/2+R*.08*Math.sin(a))} ${f(ey*.35)} ${f(ex)} ${f(ey)}`});
+    return `<g transform="translate(${f(x)} ${f(y)}) rotate(${f(ang)})"><path class="${cls}" opacity="${f(.78+rnd()*.17)}" d="${leafPath(R)}"/><path class="ld" transform="translate(${f(R*.22)} ${f(R*.06)}) scale(.62)" d="${leafPath(R)}"/><path class="vn" stroke-width="${f(Math.max(.5,.9*k))}" d="${v}"/></g>`};
+  const tendril=(x,y,dir)=>{let d=`M${f(x)} ${f(y)}`,r=L*.36;for(let i=1;i<=34;i++){const t=i/34,a=dir*t*10.5,rr=r*(1-t*.82);d+=`L${f(x+dir*t*L*.55+rr*Math.cos(a)-rr)} ${f(y-t*L*.25+rr*Math.sin(a))}`}return `<path class="tw" stroke-width="${f(Math.max(.6,1*k))}" d="${d}"/>`};
+  const gourd=(x,y,sz,id)=>{const rb=L*.36*sz,rt=rb*.64;return `<defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" class="gs"/><stop offset="1" class="ge"/></linearGradient></defs><g transform="translate(${f(x)} ${f(y)}) rotate(${f(-8+rnd()*16)})"><path class="tw" stroke-width="${f(Math.max(.8,1.3*k))}" d="M0 ${f(-rt*2.9)}q${f(rt*.5)} ${f(rt*.5)} 0 ${f(rt*1.1)}"/><circle cx="0" cy="${f(-rt*.95)}" r="${f(rt)}" fill="url(#${id})"/><rect x="${f(-rt*.48)}" y="${f(-rt*.35)}" width="${f(rt*.96)}" height="${f(rt*.7)}" fill="url(#${id})"/><circle cx="0" cy="${f(rb*.9)}" r="${f(rb)}" fill="url(#${id})"/><ellipse cx="${f(-rb*.38)}" cy="${f(rb*.62)}" rx="${f(rb*.2)}" ry="${f(rb*.34)}" fill="#fff" opacity=".28"/><path class="stem" d="M${f(-rt*.5)} ${f(-rt*1.8)}l${f(rt*.5)} ${f(-rt*.35)}l${f(rt*.5)} ${f(rt*.35)}z"/></g>`};
+  const flower=(x,y,sz)=>{let p='';for(let i=0;i<5;i++)p+=`<ellipse class="fl" cx="0" cy="${f(-L*.13*sz)}" rx="${f(L*.09*sz)}" ry="${f(L*.14*sz)}" transform="rotate(${i*72})"/>`;return `<g transform="translate(${f(x)} ${f(y)})">${p}<circle class="fc" r="${f(L*.05*sz)}"/></g>`};
+  // nodes along the vine
+  let side=1,ni=0,gi=0,fi=0;const gAt=[.32,.66],fAt=[.47,.13];
+  for(let y=h-L*.9;y>L*.5;y-=L*(1.05+rnd()*.5)){const x=X(y),t=y/h,young=t<.16,sz=(young?.55+t*2:.82+rnd()*.32)*(w<90?.95:1);
+    const ox=side*L*(.28+rnd()*.12),ang=side>0?-(8+rnd()*38):180+(8+rnd()*38);
+    g+=`<path class="tw" stroke-width="${f(Math.max(.7,1.3*k))}" d="M${f(x)} ${f(y)}q${f(ox*.6)} ${f(-L*.12)} ${f(ox)} ${f(L*.05)}"/>`;
+    g+=leaf(x+ox,y+L*.05,ang,sz,young?'l3':['l1','l2','l1','l2','l3'][Math.floor(rnd()*5)]);
+    if(ni%3===1)g+=tendril(x,y-L*.2,-side);
+    if(gi<gAt.length&&t<1-gAt[gi]+.04&&t>1-gAt[gi]-.06){g+=gourd(x-side*L*.3,y+L*.55,w<90?.9:1.05,'gd'+gi);gi++}
+    if(fi<fAt.length&&t<fAt[fi]){g+=flower(x+side*L*.15,y-L*.32,.9);fi++}
+    side=-side;ni++}
+  // painter's seal near the foot of the scroll
+  const ss=Math.min(34,Math.max(18,w*.2));g+=`<g transform="translate(${f(w*.12)} ${f(h-ss-74)})"><rect class="sealb" width="${f(ss)}" height="${f(ss)}" rx="2"/><text class="sealt" x="${f(ss/2)}" y="${f(ss*.47)}" font-size="${f(ss*.42)}" text-anchor="middle">采</text><text class="sealt" x="${f(ss/2)}" y="${f(ss*.92)}" font-size="${f(ss*.42)}" text-anchor="middle">购</text></g>`;
+  el.innerHTML=`<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">${g}</svg>`}
 addEventListener('resize',()=>later(drawVine));
 
-render();drawVine();
+render();
 if(notif&&'Notification' in window){try{if(Notification.permission==='granted'){const n=allAlerts().filter(a=>a.l!=='b').length;if(n)new Notification(T('سيد مشتروات','Mr. Purchase'),{body:T(`لديك ${n} تنبيه اليوم`,`You have ${n} alert(s) today`)})}}catch(e){}}
 </script>
 
