@@ -478,6 +478,19 @@ summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 @keyframes aidot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
 @media (prefers-reduced-motion:reduce){.ai-dots i{animation:none}}
 body.withvine .ai-fab{left:max(14px,env(safe-area-inset-left,0px))}
+.smart{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:12px;border-radius:16px;background:var(--surface);border:1px solid var(--line);border-inline-start:3px solid var(--seal)}
+.smart .av{width:32px;height:32px;border-radius:8px;background:var(--seal);color:var(--seal-ink);display:grid;place-items:center;font-family:var(--f-zh);flex:none}
+.smart>div{display:grid;gap:5px;min-width:0}
+.smart p{margin:0;line-height:1.6;font-size:.93rem}
+.sm-greet{font-weight:700;font-size:1.02rem!important}
+.linkbtn{font:inherit;font-size:.88rem;border:0;background:none;color:var(--brand);padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px;justify-self:start;min-height:32px}
+.report{display:grid;gap:6px}
+.report h3{margin:8px 0 0;display:flex;gap:6px;align-items:center;font-size:.95rem}
+.report ul{margin:0;padding-inline-start:20px;display:grid;gap:3px;font-size:.92rem;line-height:1.55}
+.rep-lead{margin:0;font-weight:600;line-height:1.6}
+.mem-note{margin:0;display:flex;gap:6px;align-items:center;font-size:.85rem;color:var(--muted)}
+.tile.memo{border-color:var(--seal);border-style:dashed}
+.memtag{font-style:normal;font-size:.68rem;font-weight:700;color:var(--seal)}
 </style>
 </head>
 <body style="margin:0">
@@ -514,6 +527,7 @@ const tt=t=>typeof t==='string'?t:tr(t);
 
 /* ============ icons ============ */
 const IP={
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
  box:'<path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/>',plus:'<path d="M12 5v14M5 12h14"/>',
  bell:'<path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 01-3.4 0"/>',
  grid:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
@@ -748,7 +762,7 @@ function readLink(){
   else if(location.hash==='#en')L='en';
 }
 addEventListener('hashchange',()=>{readLink();render();window.scrollTo(0,0)});
-function go(s,x={}){$('#toast').hidden=true;if(location.hash)history.replaceState(null,'',location.pathname+location.search);R={s,...x};ST.set('route',R);render();window.scrollTo({top:0})}
+function go(s,x={}){if(s!=='order'||x.id!==R.id)smartOpen.id=null;$('#toast').hidden=true;if(location.hash)history.replaceState(null,'',location.pathname+location.search);R={s,...x};ST.set('route',R);render();window.scrollTo({top:0})}
 function render(){const app=$('#app');app.lang=L;app.dir=L==='ar'?'rtl':'ltr';document.documentElement.lang=L;document.documentElement.dir=app.dir;document.title=T('سيد مشتروات','Mr. Purchase');
   $('#appName').innerHTML=T('سيد مشتروات','Mr. Purchase')+'<span class="zh" lang="zh">采购先生</span>';
   $('#langBtn').innerHTML=ic('globe','i sm')+(L==='ar'?'EN':'ع');
@@ -803,7 +817,8 @@ function vHome(m){
     ${waiting?`<p class="small muted">${o.start>today()?T('تبدأ الطلبية','Order starts')+' '+fd(o.start):T('بانتظار اكتمال','Waiting for')+' '+stageName(p.cur)}</p>`:homeAction(item)}
     </div>${ic(L==='ar'?'back':'arrow','i sm')}</button>`;
   const group=(title,entries,empty)=>`<section class="home-group"><h2>${title}</h2><div class="home-list">${entries.map(orderRow).join('')||`<p class="group-empty">${empty}</p>`}</div></section>`;
-  m.innerHTML=`<section class="home-hero"><h1>${T('خطّط لطلبيتك من الصين','Plan your order from China')}</h1>
+  const sh=orders.length?smartHome():'';
+  m.innerHTML=`${sh}<section class="home-hero"><h1>${T('خطّط لطلبيتك من الصين','Plan your order from China')}</h1>
     <p>${T('اعرف خطوتك التالية ومتى تستلم بضاعتك.','Know what to do next and when to expect your goods.')}</p>
     <button class="btn" type="button" id="bNew">${ic('plus')}${T('ابدأ طلبية','Start an order')}</button></section>
     ${resumeHTML()}
@@ -818,6 +833,7 @@ function vHome(m){
   $('#bNew').onclick=()=>ST.get('draft',null)?.i?resumeMeeting():newMeeting();
   if($('#dGo'))$('#dGo').onclick=resumeMeeting;
   if($('#bRound'))$('#bRound').onclick=startRound;
+  if($('#askName'))$('#askName').onclick=()=>askValue({title:T('سيد مشتروات','Mr. Purchase'),ask:T('ماذا أناديك؟','What should I call you?'),text:true,onSave:(v,skip)=>{if(!skip&&v){MEM.name=String(v).trim().slice(0,30);memSave();render()}}});
   $$('[data-hc]').forEach(b=>b.onclick=()=>go('tool',{id:b.dataset.hc,t:'gantt',door:'plan'}));
   if($('#dDel'))$('#dDel').onclick=()=>{endMeeting();render()};
   later(todayPop);
@@ -933,7 +949,8 @@ function vNew(m){
       ${a.items.length?`<button class="btn wide" type="button" id="gNext">${T('التالي','Next')} · ${a.items.length} ${T(a.items.length===1?'صنف':'أصناف',a.items.length===1?'item':'items')}</button><p class="xs muted">${T('تستطيع إضافة أكثر من صنف ومن أكثر من مصنع. الكميات والأسعار وفاتورة كل مصنع تُدخلها لاحقًا في «الأصناف والفواتير».','You can add several items from several factories. Quantities, prices and each factory’s invoice go in “Items & invoices” later.')}</p>`:''}
       <p class="goods-or">${a.items.length&&!a.cat?T('لأي نوع أقرب هذه البضاعة؟','Which type is it closest to?'):a.items.length?T('نوع البضاعة (نحسب منه المدد والمخاطر). غيّره إن لم يكن الأقرب:','Goods type (used for durations and risks). Change it if another fits better:'):T('أو اختر نوع البضاعة','Or pick a type')}</p></div>
       <div class="big3">${q.opts().map(o=>`<button type="button" class="tile" data-v="${o.v}" aria-pressed="${a.cat===o.v}">${ic(o.ic,'i lg')}${esc(o.l)}</button>`).join('')}</div>`}
-  if(q.kind==='tiles'){const sel=[a[q.id]];body=`<div class="${q.cols===3?'big3':'big'}">${q.opts().map(o=>`<button type="button" class="tile" data-v="${o.v}" aria-pressed="${sel.includes(o.v)}">${ic(o.ic,'i lg')}${esc(o.l)}${o.s?`<small>${esc(o.s)}</small>`:''}</button>`).join('')}</div>`;
+  const lo=lastOrder(),memV=lo&&['type','route','agent'].includes(q.id)?lo[q.id]:null;
+  if(q.kind==='tiles'){const sel=[a[q.id]];body=`${memV?`<p class="mem-note">${ic('note','i sm')}${T(`في طلبيتك السابقة «${esc(orderName(lo))}» اخترت المعلَّم.`,`On your last order “${esc(orderName(lo))}” you chose the marked one.`)}</p>`:''}<div class="${q.cols===3?'big3':'big'}">${q.opts().map(o=>`<button type="button" class="tile ${memV===o.v?'memo':''}" data-v="${o.v}" aria-pressed="${sel.includes(o.v)}">${ic(o.ic,'i lg')}${esc(o.l)}${o.s?`<small>${esc(o.s)}</small>`:''}${memV===o.v?`<em class="memtag">${T('كالمرة السابقة','like last time')}</em>`:''}</button>`).join('')}</div>`;
     if(q.id==='target'&&a.targetMode==='date')body+=`<div class="row"><input type="date" id="tDate" value="${a.target||''}" style="flex:1"><button class="btn sm" type="button" id="tOk">${T('تم','OK')}</button></div>`}
   if(q.kind==='num'){body=chips?`<div class="big3">${chips.map(v=>`<button type="button" class="tile ${v===sugV?'sugg':''}" data-s="${T('مقترح','suggested')}" data-v="${v}">${v.toLocaleString('en-US')} <small>${esc(q.unit)}</small></button>`).join('')}<button type="button" class="tile" data-v="other">${T('رقم آخر','Other')}</button></div>`:'';
     body+=`<div class="row" id="numRow" ${chips?'hidden':''}><input type="number" inputmode="decimal" id="numIn" style="flex:1" placeholder="${sugV!=null?T('المقترح: ','Suggested: ')+sugV:''}" value="${has(a[q.id])?a[q.id]:''}"><span class="muted">${esc(q.unit)}</span><button class="btn sm" type="button" id="numOk">${T('تم','OK')}</button></div>`}
@@ -981,7 +998,7 @@ function vMinutes(m){
     ${orderDoor('preview',T('اعرض الخطة','Show the plan'),'Meeting Minutes · Assumption Log','gantt',
       canvasHTML(o,a,ARTS.map(x=>x[0]),'')+`<p class="small muted">${SRC()}</p><ul class="small">${o.assume.map(x=>`<li>${tr(x.n)} · ${has(x.v)?`<bdi>${x.v}${x.unit==='d'?T(' يوم',' days'):x.unit}</bdi>`:T('لا نعرف بعد','Still unknown')}</li>`).join('')}</ul>`)}`;
   $('#mBack2').onclick=()=>{W.i=kickoffQuestions(a).length-1;W.built.pop();W.buildTerm='';vNew(m)};
-  $('#mGo').onclick=()=>{orders.unshift(o);save();endMeeting();go('order',{id:o.id})};
+  $('#mGo').onclick=()=>{orders.unshift(o);save();memLog(o,{ar:'بدأتَ الطلبية',en:'You started the order'},'start');MEM.snap[o.id]=snapOf(o);MEM.seen[o.id]=Date.now();memSave();endMeeting();go('order',{id:o.id})};
 }
 
 function applyAssume(o,a,v){
@@ -1061,14 +1078,15 @@ function weekHTML(){const td=today(),end=addD(td,7),ev=[];
 
 /* ============ follow-up round: after each update, the next step, then the next order ============ */
 function startRound(){const ids=homeOrders().filter(x=>!x.waiting).map(x=>x.o.id);if(!ids.length)return;ST.set('round',{ids,done:[],day:today()});go('order',{id:ids[0]})}
-function afterUpdate(o,msg){if(R.s!=='order')return toast(msg);later(()=>{
+function afterUpdate(o,msg){const p0=sched(o),ch=planChanges(o,p0,MEM.snap[o.id]);memLog(o,{ar:msg+(ch.length?' · '+ch.join('، '):''),en:msg},'upd');MEM.snap[o.id]=snapOf(o,p0);MEM.seen[o.id]=Date.now();memSave();
+  if(R.s!=='order')return toast(msg);later(()=>{
   let rd=ST.get('round',null);if(rd&&rd.day!==today())rd=null;
   if(rd&&!rd.done.includes(o.id)){rd.done.push(o.id);ST.set('round',rd)}
   const next=firstActions(o)[0],need=homeOrders().filter(x=>!x.waiting&&x.o.id!==o.id&&!(rd&&rd.done.includes(x.o.id)));
   const nx=rd?need.find(x=>rd.ids.includes(x.o.id))||need[0]:need[0];
   const prog=rd?`<p class="xs muted">${T(`جولة المتابعة: ${rd.done.length} من ${rd.ids.length}`,`Follow-up round: ${rd.done.length} of ${rd.ids.length}`)}</p>`:'';
   openSheet(T('سيد مشتروات · مدير المشروع','Mr. Purchase · project manager'),`
-    <p class="done-line">${ic('check','i sm')}<b>${esc(msg)}</b></p>${prog}
+    <p class="done-line">${ic('check','i sm')}<b>${esc(msg)}</b></p>${ch.length?`<p class="small">${T('وعليه: ','So: ')}${ch.join(T('، ','; '))}.</p>`:''}${prog}
     <div class="next-box"><small>${T('الخطوة التالية في','Next step in')} «${esc(orderName(o))}»</small><p>${next?`${kindIcon(next.kind)} ${esc(next.text)}`:T('لا شيء مطلوب الآن في هذه الطلبية.','Nothing needed on this order right now.')}</p></div>
     ${nx?`<button class="btn wide" type="button" id="auNext">${T('الطلبية التالية','Next order')}: ${esc(orderName(nx.o))} ${ic(L==='ar'?'back':'arrow','i sm')}</button>`:rd?`<p class="done-line">${ic('flag','i sm')}<b>${T('انتهت جولة اليوم. أحسنت.','Today’s round is done. Well done.')}</b></p>`:''}
     <div class="row" style="justify-content:space-between">${next?`<button class="btn ghost" type="button" id="auStay">${T('أكمل هذه الطلبية','Stay on this order')}</button>`:''}<button class="skip" type="button" id="auHome">${T('إلى الرئيسية','Back to home')}</button></div>`,(root,close)=>{
@@ -1189,6 +1207,82 @@ function openAI(){if($('.pop-wrap'))return;const o=aiOrder('');
 function aiFab(){let b=$('#aiFab');if(!b){b=document.createElement('button');b.id='aiFab';b.type='button';b.className='ai-fab';b.onclick=openAI;document.body.append(b)}
   b.innerHTML=`<span class="seal" aria-hidden="true">采</span><span>${T('اسأل','Ask')}</span>`;b.setAttribute('aria-label',T('اسأل سيد مشتروات','Ask Mr. Purchase'));
   b.hidden=R.s==='new';b.classList.toggle('up',R.s==='order'&&!PM)}
+
+
+/* ============ memory and smart sentences ============
+   A small memory on the phone (tb2_mem): what happened on each order and when, what the plan looked like at the last visit,
+   the trader's name and habits. From it the app speaks in sentences: what changed since last time, what is done and not done,
+   and alerts that connect facts (a payment close + checks still open, a deadline slipping, a step taking longer than planned,
+   what past orders taught). */
+const MEM=Object.assign({v:1,ev:[],seen:{},snap:{},name:'',home:0},ST.get('mem',{}));
+const memSave=()=>{MEM.ev=MEM.ev.slice(-300);ST.set('mem',MEM)};
+const DAYMS=864e5;
+const dw=n=>{n=Math.abs(n);return L!=='ar'?`${n} day${n===1?'':'s'}`:n===1?'يومًا واحدًا':n===2?'يومين':n<=10?`${n} أيام`:`${n} يومًا`};
+const inDays=n=>n<=0?T('اليوم','today'):n===1?T('غدًا','tomorrow'):T(`بعد ${dw(n)}`,`in ${dw(n)}`);
+function ago(t){const d=Math.floor((Date.now()-t)/DAYMS);return d<=0?T('اليوم','today'):d===1?T('أمس','yesterday'):d<7?T(`قبل ${d} أيام`,`${d} days ago`):d<14?T('قبل أسبوع','a week ago'):T(`قبل ${Math.floor(d/7)} أسابيع`,`${Math.floor(d/7)} weeks ago`)}
+function snapOf(o,p=sched(o)){const paid=Object.values(o.cost.paid||{}).reduce((a,v)=>a+(+v||0),0);return {fore:p.fore,cur:p.cur,sv:p.sv,paid,iss:o.issues.filter(i=>!i.res).length,at:Date.now()}}
+function memLog(o,txt,kind){MEM.ev.push({t:Date.now(),o:o.id,k:kind||'upd',x:txt});memSave()}
+/* what changed in the plan since the snapshot, in words */
+function planChanges(o,p,old){const out=[];if(!old)return out;
+  if(old.fore!==p.fore){const d=diffD(p.fore,old.fore);out.push(d>0?T(`تأخر موعد الاستلام ${dw(d)} (من ${fd(old.fore)} إلى ${fd(p.fore)})`,`expected receipt moved ${d} day(s) later (from ${fd(old.fore)} to ${fd(p.fore)})`):T(`تقدّم موعد الاستلام ${dw(d)} (إلى ${fd(p.fore)})`,`expected receipt moved ${-d} day(s) earlier (to ${fd(p.fore)})`))}
+  if(p.cur>old.cur)out.push(T(`انتقلت الطلبية إلى «${stageName(Math.min(p.cur,STAGES.length-1))}»`,`the order moved to “${stageName(Math.min(p.cur,STAGES.length-1))}”`));
+  return out}
+const lastOrder=()=>orders.find(o=>!o.example&&o.id!==(W&&W.id));
+/* history: how long steps really took on the trader's own earlier orders */
+function pastOrders(cat){const done=orders.filter(o=>!o.example&&o.stages[3].act&&o.stages[2].act);
+  const same=done.filter(o=>o.cat===cat),use=same.length?same:done;if(!use.length)return null;
+  const prod=use.map(o=>diffD(o.stages[3].act,o.stages[2].act)),plan=use.map(o=>o.stages[3].days);
+  const avg=a=>Math.round(a.reduce((x,y)=>x+y,0)/a.length);return {n:use.length,same:!!same.length,prod:avg(prod),plan:avg(plan)}}
+/* smart alerts: facts connected to each other, most important first */
+function insights(o,p=sched(o)){if(o.closed)return [];const out=[],td=today(),i=p.cur;
+  for(const e of payEvents(o,p)){const days=diffD(e.d,td);if(days<0||days>5)continue;const gate=e.k==='deposit'?'g1':'g2',[d,n]=gDone(o,gate);
+    if(d<n)out.push({w:0,ic:'shield',t:T(`${payWord(e.k)} ${inDays(days)}، وباقي ${n-d} ${n-d===1?'فحص':'فحوص'} قبل أن تدفع. أكملها أولًا: الدفع هو لحظة سيطرتك.`,`The ${payWord(e.k)} is due in ${days} day(s) and ${n-d} check(s) are still open. Finish them first: paying is your moment of control.`),go:'quality'})}
+  if(o.target){const slack=diffD(o.target,p.fore);
+    if(slack<0)out.push({w:1,ic:'flag',t:T(`بهذه الخطة تصل بعد موعدك بـ ${dw(slack)}. لتلحق: اسأل المورد عن تجهيز أسرع، أو اختر شحنًا أسرع، أو عدّل موعد البيع.`,`On this plan you receive the goods ${-slack} days after your deadline. To catch up: ask the supplier to speed up, choose faster freight, or move your selling date.`),go:'gantt'});
+    else if(slack<=5)out.push({w:2,ic:'flag',t:T(`هامشك قبل موعدك ${dw(slack)} فقط. أي تأخير في «${stageName(Math.min(i,9))}» سيمسّ موعدك.`,`Only ${slack} day(s) of margin before your deadline. Any delay in “${stageName(Math.min(i,9))}” will hit it.`),go:'gantt'})}
+  if(i<STAGES.length&&i>0&&o.stages[i-1].act){const took=diffD(td,o.stages[i-1].act),plan=o.stages[i].days;
+    if(plan>0&&took>plan+1)out.push({w:3,ic:'clock',t:T(`«${stageName(i)}» مستمرة منذ ${dw(took)}، والمخطط ${dw(plan)}. اسأل المورد عن السبب وسجّل الموعد الجديد.`,`“${stageName(i)}” has taken ${took} days against ${plan} planned. Ask the supplier why and record the new date.`),go:'status'})}
+  const h=pastOrders(o.cat);if(h&&i<=3&&!o.stages[3].act&&Math.abs(h.prod-o.stages[3].days)>=4)
+    out.push({w:4,ic:'note',t:T(`في ${h.same?'طلبياتك السابقة من هذا النوع':'طلبياتك السابقة'} أخذ التجهيز ${h.prod} يومًا في المتوسط، وخطتك هنا ${o.stages[3].days}. ${h.prod>o.stages[3].days?'خذ هامشًا أو أكّد المدة مع المورد.':'قد تكون خطتك محافظة.'}`,`On your earlier ${h.same?'orders of this type':'orders'} production took ${h.prod} days on average; this plan says ${o.stages[3].days}. ${h.prod>o.stages[3].days?'Add a margin or confirm with the supplier.':'Your plan may be cautious.'}`)});
+  const last=MEM.ev.filter(e=>e.o===o.id).pop(),quiet=last?Math.floor((Date.now()-last.t)/DAYMS):diffD(td,o.start);
+  if(i<STAGES.length&&o.start<=td&&quiet>=7)out.push({w:5,ic:'bell',t:T(`لم تسجّل شيئًا في هذه الطلبية منذ ${dw(quiet)}. دقيقة متابعة الآن تحفظ خطتك صحيحة.`,`Nothing recorded on this order for ${quiet} days. A one-minute check-in keeps your plan right.`),go:'status'});
+  const onTime=p.rows.filter(r=>r.act&&r.v!==null&&r.v<=1).length,doneN=p.rows.filter(r=>r.act).length;
+  if(doneN>=2&&onTime===doneN&&p.sv<=0)out.push({w:9,ic:'check',t:T(`${doneN} خطوات تمّت وكلها في موعدها. استمر هكذا.`,`${doneN} steps done, all on time. Keep it up.`)});
+  return out.sort((a,b)=>a.w-b.w)}
+/* "since your last visit": events + plan changes + what became due */
+function sinceLast(o,p){const t=MEM.seen[o.id];if(!t)return null;const ev=MEM.ev.filter(e=>e.o===o.id&&e.t>t).map(e=>tr(e.x));
+  const ch=planChanges(o,p,MEM.snap[o.id]);const od=o.tasks.filter(x=>!x.done&&x.due<today()&&x.due>=new Date(t).toISOString().slice(0,10)).length;
+  if(od)ch.push(T(`صار ${od} ${od===1?'مهمة متأخرة':'مهام متأخرة'}`,`${od} task(s) became overdue`));
+  const parts=[...ev.slice(-2),...ch];if(!parts.length)return null;return {when:ago(t),parts}}
+/* the report: what is done, what is not, what is next, what to watch, in sentences */
+function reportHTML(o,p=sched(o)){const done=p.rows.map((r,i)=>({r,i})).filter(x=>x.r.act),todo=p.rows.map((r,i)=>({r,i})).filter(x=>!x.r.act);
+  const late=x=>x.r.v>1?T(` (متأخرة ${dw(x.r.v)})`,` (${x.r.v} days late)`):x.r.v<-1?T(' (مبكرًا)',' (early)'):'';
+  const paid=Object.entries(o.cost.paid||{}).filter(([k,v])=>has(v)&&k!=='legacyGoods'),un=budgetLines(o).filter(x=>x[3]==='unk').map(x=>x[1]),ins=insights(o,p).filter(x=>x.w<9).slice(0,3),it=firstActions(o,p);
+  return `<div class="report">
+   <p class="rep-lead">${T(`«${esc(orderName(o))}»: ${completedWords(p)}. ${delayWords(p.sv)||'حسب الخطة'}، وتستلم البضاعة حوالي ${fd(p.fore)}.`,`“${esc(orderName(o))}”: ${completedWords(p)}. ${delayWords(p.sv)||'On plan'}, receipt around ${fd(p.fore)}.`)}</p>
+   <h3>${ic('check','i sm')}${T('ما تمّ','Done')}</h3>${done.length?`<ul>${done.map(x=>`<li>${stageName(x.i)} · ${fd(x.r.act)}${late(x)}</li>`).join('')}${paid.map(([k,v])=>`<li>${T('دفعت','Paid')} ${({deposit:T('العربون','the deposit'),balance:T('الباقي','the balance'),freight:T('الشحن','freight'),customs:T('الجمارك','customs'),inland:T('التوصيل','delivery')})[k]||k}: ${money(+v)}</li>`).join('')}</ul>`:`<p class="muted small">${T('لم تُسجَّل خطوة بعد.','No step recorded yet.')}</p>`}
+   <h3>${ic('clock','i sm')}${T('ما لم يتمّ بعد','Not done yet')}</h3><ul>${todo.slice(0,3).map(x=>`<li>${stageName(x.i)} · ${T('متوقعة','due')} ${fd(x.r.fe)}</li>`).join('')}${todo.length>3?`<li class="muted">${T(`و${todo.length-3} خطوات بعدها`,`and ${todo.length-3} more steps`)}</li>`:''}${un.length?`<li>${T('تكاليف لا نعرفها بعد: ','Costs not known yet: ')}${un.map(esc).join(T('، ',', '))}</li>`:''}</ul>
+   ${it.length?`<h3>${ic('arrow','i sm')}${T('التالي','Next')}</h3><ul>${it.map(a=>`<li>${esc(a.text)}</li>`).join('')}</ul>`:''}
+   ${ins.length?`<h3>${ic('risk','i sm')}${T('انتبه','Watch')}</h3><ul>${ins.map(x=>`<li>${x.t}</li>`).join('')}</ul>`:''}</div>`}
+function reportPlain(o){const d=document.createElement('div');d.innerHTML=reportHTML(o);const lines=[];
+  for(const el of d.firstElementChild.children){if(el.tagName==='H3')lines.push('',el.textContent.trim()+':');else if(el.tagName==='UL')el.querySelectorAll('li').forEach(li=>lines.push('• '+li.textContent.trim()));else lines.push(el.textContent.trim())}
+  return lines.join('\n').trim()+'\n\n— '+T('سيد مشتروات','Mr. Purchase')}
+function openReport(o){openSheet(T('تقرير سيد مشتروات','Mr. Purchase report'),`${reportHTML(o)}<div class="row"><button class="btn" type="button" id="repCopy">${ic('share','i sm')}${T('انسخ التقرير لـ WhatsApp','Copy the report for WhatsApp')}</button></div><p class="xs muted">${T('التقرير لا يذكر الأسعار إلا ما دفعته فعلًا.','The report shows only amounts you actually paid.')}</p>`,(root,close)=>{root.querySelector('#repCopy').onclick=()=>copy(reportPlain(o))})}
+/* the line under the order title: one smart sentence, "since last visit" first */
+let smartOpen={id:null,since:null},homeOnce=null;
+function smartOrder(o,p){if(smartOpen.id!==o.id){smartOpen={id:o.id,since:sinceLast(o,p)};MEM.seen[o.id]=Date.now();MEM.snap[o.id]=snapOf(o,p);memSave()}
+  const since=smartOpen.since,ins=insights(o,p);
+  const top=ins.find(x=>x.w<9)||ins[0];if(!since&&!top)return `<div class="smart"><span class="av" aria-hidden="true">采</span><div><p>${T('كل شيء مسجّل. ','Everything is recorded. ')}<button type="button" class="linkbtn" id="repOpen">${T('اعرض تقرير الطلبية','See the order report')}</button></p></div></div>`;
+  return `<div class="smart"><span class="av" aria-hidden="true">采</span><div>${since?`<p><b>${T('منذ آخر زيارة','Since your last visit')} (${since.when}):</b> ${since.parts.join(T('، ','; '))}.</p>`:''}${top?`<p>${top.t}</p>`:''}<button type="button" class="linkbtn" id="repOpen">${T('اعرض تقرير الطلبية: ما تمّ وما لم يتمّ','See the report: done and not done')}</button></div></div>`}
+/* home: a greeting that remembers, and the one sentence that matters most across orders */
+function smartHome(){const h=new Date().getHours(),greet=h<12?T('صباح الخير','Good morning'):h<18?T('مساء الخير','Good afternoon'):T('مساء الخير','Good evening');
+  const nm=MEM.name?`${T('يا ',' ')}${esc(MEM.name)}`:'',list=openOrders();if(homeOnce===null){homeOnce=MEM.home||0;MEM.home=Date.now();memSave()}const last=homeOnce;let lines=[];
+  if(last){const n=MEM.ev.filter(e=>e.t>last).length;const moved=list.map(o=>({o,c:planChanges(o,sched(o),MEM.snap[o.id])})).filter(x=>x.c.length);
+    if(moved.length)lines.push(T(`منذ آخر زيارة (${ago(last)}): في «${esc(orderName(moved[0].o))}» ${moved[0].c[0]}.`,`Since your last visit (${ago(last)}): on “${esc(orderName(moved[0].o))}” ${moved[0].c[0]}.`))}
+  const top=list.flatMap(o=>insights(o).filter(x=>x.w<9).map(x=>({o,x}))).sort((a,b)=>a.x.w-b.x.w)[0];
+  if(top)lines.push(`<b>«${esc(orderName(top.o))}»:</b> ${top.x.t}`);
+  if(!lines.length&&list.length)lines.push(T('لا شيء عاجل اليوم. طلبياتك تسير حسب خططها.','Nothing urgent today. Your orders are running to plan.'));
+  return `<section class="smart home-smart"><span class="av" aria-hidden="true">采</span><div><p class="sm-greet">${greet}${nm}.${MEM.name?'':` <button type="button" class="linkbtn" id="askName">${T('ماذا أناديك؟','What should I call you?')}</button>`}</p>${lines.map(l=>`<p>${l}</p>`).join('')}</div></section>`}
 
 /* ============ next action and order views ============ */
 const STAGE_WORDS=[
@@ -1611,11 +1705,12 @@ function vOrder(m){
       <div class="between"><h1>${esc(orderName(o))}</h1><span class="status s-${sc}">${sl}</span></div>
       ${PM?'':`<button class="arrival-link" id="arrivalLink" type="button">${delay?`${delay} · `:''}${arrivalWords(o,p)} ${ic(L==='ar'?'back':'arrow','i sm')}</button>
       ${pmSmall(delay?'Schedule variance · Forecast':'Forecast',T('الموعد المتوقع يتغيّر عندما تسجّل تاريخ انتهاء خطوة.','The forecast changes when you record when a step finished.'))}`}</header>
-    ${PM?pmOrder(o,p):`${orderActions(o,p,items)}<section class="order-doors">${[1,0,2,3,4,5].map(i=>[reports[i],i]).map(([[key,icon,ar,en,term],i])=>orderDoor(key,T(ar,en),term,icon,body[i],subs[i],key==='plan'?`<span class="door-chart">${miniGantt(o,p)}</span>`:'')).join('')}</section>${orderSwitch(o)}`}`;
+    ${PM?pmOrder(o,p):`${smartOrder(o,p)}${orderActions(o,p,items)}<section class="order-doors">${[1,0,2,3,4,5].map(i=>[reports[i],i]).map(([[key,icon,ar,en,term],i])=>orderDoor(key,T(ar,en),term,icon,body[i],subs[i],key==='plan'?`<span class="door-chart">${miniGantt(o,p)}</span>`:'')).join('')}</section>${orderSwitch(o)}`}`;
   if(PM){$('#oBack').onclick=()=>go('home');$('#pmToggle').onclick=()=>setPM(false)}
   if(R.door&&$('#door-'+R.door))$('#door-'+R.door).open=true;
   if($('#arrivalLink'))$('#arrivalLink').onclick=()=>{const door=$('#door-plan');door.open=true;door.querySelector('summary').scrollIntoView({block:'nearest'});door.querySelector('summary').focus({preventScroll:true})};
-  if($('#copyUpdate'))$('#copyUpdate').onclick=()=>copy(statusText(o));
+  if($('#copyUpdate'))$('#copyUpdate').onclick=()=>copy(reportPlain(o));
+  if($('#repOpen'))$('#repOpen').onclick=()=>openReport(o);
   $$('[data-stage-update]').forEach(b=>b.onclick=()=>openStatus(o));
   $$('[data-tool]').forEach(b=>b.onclick=()=>go('tool',{id:o.id,t:b.dataset.tool,door:b.closest('.order-door')?.id.slice(5)}));
   $$('[data-act]').forEach(b=>b.onclick=()=>{
