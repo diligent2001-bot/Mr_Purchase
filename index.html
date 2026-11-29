@@ -434,6 +434,23 @@ summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .au-c>span{display:grid;min-width:0}
 .au-c small{color:var(--muted);font-size:.74rem}
 .au-v{font-weight:700;font-family:var(--f-en);overflow-wrap:anywhere}
+.coord{display:grid;gap:6px;padding:10px 12px;border-radius:14px;background:var(--y-soft);border:1px solid color-mix(in srgb,var(--y) 30%,transparent)}
+.coord h2{margin:0;font-size:.92rem;display:flex;gap:6px;align-items:center;color:var(--y)}
+.coord p{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px;font-size:.88rem;line-height:1.5}
+.coord p svg{color:var(--y);margin-top:3px}
+.week{display:grid;gap:6px}
+.week h2{margin:0}
+.week ul{list-style:none;margin:0;padding:0;display:grid}
+.week li{display:grid;grid-template-columns:minmax(92px,auto) minmax(0,1fr);gap:10px;padding:8px 2px;border-top:1px solid var(--line);font-size:.9rem;align-items:baseline}
+.wk-d{color:var(--muted);font-size:.8rem;white-space:nowrap}
+.wk-pay{display:inline-flex;gap:3px;align-items:center;color:var(--y);font-size:.78rem;font-weight:700}
+.round-btn{gap:8px}
+.hc-pay{position:absolute;top:50%;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;background:var(--warm);box-shadow:0 0 0 1.5px var(--surface)}
+.lg-pay{width:9px!important;height:9px!important;border-radius:50%;background:var(--warm)}
+.done-line{display:flex;gap:7px;align-items:center;margin:0;color:var(--g)}
+.next-box{background:var(--bg);border-radius:12px;padding:10px 12px;display:grid;gap:3px}
+.next-box small{color:var(--muted)}
+.next-box p{margin:0;font-weight:600}
 </style>
 </head>
 <body style="margin:0">
@@ -743,15 +760,15 @@ function todayPop(){
     <div>${open.map(({o,item})=>`<button class="todo-row" type="button" data-po="${o.id}"><span><b>${esc(orderName(o))}</b>${homeAction(item)}</span>${ic(L==='ar'?'back':'arrow','i sm')}</button>`).join('')}</div>
     <div class="row"><button class="btn" type="button" id="popGo">${T('ابدأ بالأولى','Start with the first')}</button><button class="skip" type="button" id="popLater">${T('لاحقًا','Later')}</button></div>`,(root,close)=>{
     root.querySelector('#popLater').onclick=close;
-    root.querySelector('#popGo').onclick=()=>{close();go('order',{id:open[0].o.id})};
+    root.querySelector('#popGo').onclick=()=>{close();startRound()};
     root.querySelectorAll('[data-po]').forEach(b=>b.onclick=()=>{close();go('order',{id:b.dataset.po})});
   });
 }
 function homeChart(){const list=orders.filter(o=>!o.closed).map(o=>({o,p:sched(o)}));if(!list.length)return '';
   const t0=list.reduce((a,x)=>x.o.start<a?x.o.start:a,list[0].o.start),t1=list.reduce((a,x)=>x.p.fore>a?x.p.fore:a,list[0].p.fore),span=Math.max(1,diffD(t1,t0)),pos=d=>Math.max(0,Math.min(100,diffD(d,t0)/span*100)),td=pos(today());
   return `<section class="home-chart"><div class="between"><h2>${T('مواعيد طلبياتك','Your order dates')}</h2><span class="pm-small">Gantt · ${T('اضغط على طلبية','tap an order')}</span></div>
-   ${list.map(({o,p})=>{const done=p.rows.filter(r=>r.act).length,lastAct=done?p.rows[done-1].act:o.start;return `<button type="button" class="hc-row" data-hc="${o.id}"><span class="hc-name">${esc(orderName(o))}</span><span class="hc-track" dir="ltr"><span class="hc-bar" style="left:${pos(o.start)}%;width:${Math.max(2,pos(p.fore)-pos(o.start))}%"><span class="hc-done" style="width:${Math.min(100,Math.max(0,(pos(lastAct)-pos(o.start))/Math.max(1,pos(p.fore)-pos(o.start))*100))}%"></span></span>${o.target?`<i class="hc-target ${o.target<p.fore?'late':''}" style="left:${pos(o.target)}%"></i>`:''}<i class="hc-today" style="left:${td}%"></i></span><span class="hc-date"><bdi>${fd(p.fore)}</bdi></span></button>`}).join('')}
-   <p class="xs muted hc-legend"><span><i class="lg-done"></i>${T('تمّ','done')}</span><span><i class="lg-left"></i>${T('باقٍ','to go')}</span><span><i class="lg-today"></i>${T('اليوم','today')}</span>${list.some(x=>x.o.target)?`<span><i class="lg-target"></i>${T('موعدك','deadline')}</span>`:''}</p></section>`}
+   ${list.map(({o,p})=>{const done=p.rows.filter(r=>r.act).length,lastAct=done?p.rows[done-1].act:o.start;return `<button type="button" class="hc-row" data-hc="${o.id}"><span class="hc-name">${esc(orderName(o))}</span><span class="hc-track" dir="ltr"><span class="hc-bar" style="left:${pos(o.start)}%;width:${Math.max(2,pos(p.fore)-pos(o.start))}%"><span class="hc-done" style="width:${Math.min(100,Math.max(0,(pos(lastAct)-pos(o.start))/Math.max(1,pos(p.fore)-pos(o.start))*100))}%"></span></span>${o.target?`<i class="hc-target ${o.target<p.fore?'late':''}" style="left:${pos(o.target)}%"></i>`:''}${payEvents(o,p).map(e=>`<i class="hc-pay" style="left:${pos(e.d)}%" title="${esc(payWord(e.k))} ${fd(e.d)}"></i>`).join('')}<i class="hc-today" style="left:${td}%"></i></span><span class="hc-date"><bdi>${fd(p.fore)}</bdi></span></button>`}).join('')}
+   <p class="xs muted hc-legend"><span><i class="lg-done"></i>${T('تمّ','done')}</span><span><i class="lg-left"></i>${T('باقٍ','to go')}</span><span><i class="lg-today"></i>${T('اليوم','today')}</span><span><i class="lg-pay"></i>${T('دفعة','payment')}</span>${list.some(x=>x.o.target)?`<span><i class="lg-target"></i>${T('موعدك','deadline')}</span>`:''}</p></section>`}
 function vHome(m){
   const open=homeOrders(),closed=orders.filter(o=>o.closed);
   const orderRow=({o,p,item,waiting})=>`<button class="home-order" type="button" data-open="${o.id}"><div>
@@ -763,14 +780,17 @@ function vHome(m){
     <p>${T('اعرف خطوتك التالية ومتى تستلم بضاعتك.','Know what to do next and when to expect your goods.')}</p>
     <button class="btn" type="button" id="bNew">${ic('plus')}${T('ابدأ طلبية','Start an order')}</button></section>
     ${resumeHTML()}
+    ${open.filter(x=>!x.waiting).length>1?`<button class="btn ghost wide round-btn" type="button" id="bRound">${ic('todo','i sm')}${T(`ابدأ جولة المتابعة (${open.filter(x=>!x.waiting).length} طلبيات)`,`Start the follow-up round (${open.filter(x=>!x.waiting).length} orders)`)}</button>`:''}
     ${group(T('يحتاج إجراءك','Needs your attention'),open.filter(x=>!x.waiting),T('لا يوجد إجراء مطلوب الآن.','Nothing needs your attention right now.'))}
     ${group(T('بانتظار طرف آخر','Waiting on someone else'),open.filter(x=>x.waiting),T('لا توجد طلبيات في الانتظار.','No orders waiting right now.'))}
+    ${weekHTML()}
     ${homeChart()}
     ${closed.length?`<details class="order-door"><summary>${ic('check','i sm')}<b>${T('طلبيات مكتملة','Closed orders')}</b><i aria-hidden="true"></i></summary><div class="home-list">${closed.map(o=>orderRow({o})).join('')}</div></details>`:''}
     <footer class="home-footer">${authorCard()}<p>${T('أداة مجانية للتخطيط والمتابعة. بياناتك تبقى على جهازك.','Free planning and tracking. Your data stays on this device.')}</p>${credit()}</footer>`;
   $$('[data-open]').forEach(b=>b.onclick=()=>go('order',{id:b.dataset.open}));
   $('#bNew').onclick=()=>ST.get('draft',null)?.i?resumeMeeting():newMeeting();
   if($('#dGo'))$('#dGo').onclick=resumeMeeting;
+  if($('#bRound'))$('#bRound').onclick=startRound;
   $$('[data-hc]').forEach(b=>b.onclick=()=>go('tool',{id:b.dataset.hc,t:'gantt',door:'plan'}));
   if($('#dDel'))$('#dDel').onclick=()=>{endMeeting();render()};
   later(todayPop);
@@ -890,7 +910,8 @@ function vNew(m){
     if(q.id==='target'&&a.targetMode==='date')body+=`<div class="row"><input type="date" id="tDate" value="${a.target||''}" style="flex:1"><button class="btn sm" type="button" id="tOk">${T('تم','OK')}</button></div>`}
   if(q.kind==='num'){body=chips?`<div class="big3">${chips.map(v=>`<button type="button" class="tile ${v===sugV?'sugg':''}" data-s="${T('مقترح','suggested')}" data-v="${v}">${v.toLocaleString('en-US')} <small>${esc(q.unit)}</small></button>`).join('')}<button type="button" class="tile" data-v="other">${T('رقم آخر','Other')}</button></div>`:'';
     body+=`<div class="row" id="numRow" ${chips?'hidden':''}><input type="number" inputmode="decimal" id="numIn" style="flex:1" placeholder="${sugV!=null?T('المقترح: ','Suggested: ')+sugV:''}" value="${has(a[q.id])?a[q.id]:''}"><span class="muted">${esc(q.unit)}</span><button class="btn sm" type="button" id="numOk">${T('تم','OK')}</button></div>`}
-  if(q.kind==='date')body=`<div class="big3">${q.chips.map(c=>`<button type="button" class="tile" data-d="${c[0]}">${ic('cal')}${c[1]}<small>${fd(addD(today(),c[0]))}</small></button>`).join('')}</div><div class="row"><input type="date" id="dIn" value="${a.start||''}" style="flex:1"><button class="btn sm" type="button" id="dOk">${T('تم','OK')}</button></div>`;
+  const ss=q.id==='start'?startSuggestion(a):null,dch=ss&&!q.chips.some(c=>c[0]===ss.off)?[...q.chips,[ss.off,T(`بعد ${ss.off} يومًا`,`In ${ss.off} days`)]]:q.chips;
+  if(q.kind==='date')body=`${ss?`<div class="sug">💡 <span>${T('أقترح البدء','I suggest starting')} <b>${fd(addD(today(),ss.off))}</b>. ${ss.why} ${T('القرار لك.','Your call.')}</span></div>`:''}<div class="big3">${dch.map(c=>`<button type="button" class="tile ${ss&&c[0]===ss.off?'sugg':''}" data-s="${T('مقترح','suggested')}" data-d="${c[0]}">${ic('cal')}${c[1]}<small>${fd(addD(today(),c[0]))}</small></button>`).join('')}</div><div class="row"><input type="date" id="dIn" value="${a.start||''}" style="flex:1"><button class="btn sm" type="button" id="dOk">${T('تم','OK')}</button></div>`;
   const ask=typeof q.ask==='function'?q.ask():q.ask;
   m.innerHTML=`<div class="between"><button class="chipbtn" type="button" id="mX">${BK()}${T('إلغاء','Cancel')}</button><span class="xs muted">${T('اجتماع بدء','Kick-off')} <bdi>${W.i+1}/${qs.length}</bdi></span></div>
    <div class="prog"><span style="width:${(W.i)/qs.length*100}%"></span></div>
@@ -970,6 +991,63 @@ function tAssume(B,o){
       }});
   });
 }
+
+
+/* ============ coordination between orders (program level) ============
+   Each order keeps its own plan. Mr. Purchase looks across the open orders and only speaks up on a real clash:
+   two payments in the same week, two shipments in the same window (consolidate), or production in the same Chinese holiday. */
+const openOrders=()=>orders.filter(o=>!o.closed);
+const goodsCost=o=>costCalc(o).lines[0][2]||0;
+function payEvents(o,p=sched(o)){const g=goodsCost(o),dep=+o.deposit||30,ev=[];
+  if(!o.stages[2].act)ev.push({k:'deposit',d:p.rows[2].fe,amt:g*dep/100});
+  if(dep<100&&!o.stages[5].act)ev.push({k:'balance',d:p.rows[5].fe,amt:g*(100-dep)/100});
+  return ev}
+const payWord=k=>k==='deposit'?T('العربون','deposit'):T('الباقي','balance');
+const amt=v=>v>0?money(Math.round(v)):'';
+function coordFor(o,others=openOrders().filter(x=>x.id!==o.id)){
+  const out=[],p=sched(o),td=today();
+  for(const e of payEvents(o,p)){if(e.d<td)continue;
+    for(const x of others){const px=sched(x);for(const f of payEvents(x,px)){if(f.d<td||Math.abs(diffD(e.d,f.d))>7||out.some(c=>c.k==='pay'&&c.x===x))continue;
+      const sum=e.amt>0&&f.amt>0?e.amt+f.amt:0;
+      out.push({k:'pay',ic:'wallet',x,text:T(`${payWord(e.k)} هنا (${fd(e.d)}) و${payWord(f.k)} طلبية «${esc(orderName(x))}» (${fd(f.d)}) في نفس الأسبوع${sum?`: حوالي ${amt(sum)} معًا`:''}. جهّز المبلغ مبكرًا أو اتفق على تأجيل إحداهما.`,`This order’s ${payWord(e.k)} (${fd(e.d)}) and the ${payWord(f.k)} for “${esc(orderName(x))}” (${fd(f.d)}) fall in the same week${sum?`: about ${amt(sum)} together`:''}. Prepare the money early or agree to move one.`)});}}}
+  if(!o.stages[6].act)for(const x of others){if(x.stages[6].act||x.route!==o.route)continue;const a=p.rows[6].fe,b=sched(x).rows[6].fe;if(Math.abs(diffD(a,b))>10)continue;
+    out.push({k:'ship',ic:'ship',x,text:T(`طلبية «${esc(orderName(x))}» تُشحن في نفس الفترة (${fd(b)}). اسأل شركة الشحن عن تجميعهما في شحنة واحدة، فقد يقلّ السعر.`,`“${esc(orderName(x))}” ships in the same window (${fd(b)}). Ask your forwarder about consolidating them into one shipment; it may cost less.`)})}
+  if(!o.stages[3].act){const ps=p.rows[3].fs,pe=p.rows[3].fe;for(const h of HOL){if(!(ps<=h[1]&&pe>=h[0]))continue;
+    const also=others.filter(x=>{if(x.stages[3].act)return false;const r=sched(x).rows[3];return r.fs<=h[1]&&r.fe>=h[0]});
+    if(also.length)out.push({k:'hol',ic:'cal',x:also[0],text:T(`الإنتاج هنا وفي «${esc(orderName(also[0]))}» يتقاطع مع ${tr(h[2])}. اسأل المصانع عن موعد الإغلاق والعودة.`,`Production here and in “${esc(orderName(also[0]))}” overlaps the ${tr(h[2])}. Ask the factories when they close and reopen.`)})}}
+  return out}
+function coordHTML(o){const c=coordFor(o);if(!c.length)return '';
+  return `<section class="coord" aria-labelledby="coord-t"><h2 id="coord-t">${ic('people','i sm')}${T('تنسيق مع طلبياتك الأخرى','Coordination with your other orders')}</h2>${c.slice(0,2).map(x=>`<p>${ic(x.ic,'i sm')}<span>${x.text}</span></p>`).join('')}${c.length>2?`<p class="xs muted">+ ${c.length-2} ${T('أخرى','more')}</p>`:''}${pmSmall('Program coordination')}</section>`}
+/* a start date for a new order that keeps its deposit out of the week of other orders' payments */
+function startSuggestion(a){const others=openOrders();if(!others.length)return null;const ev=others.flatMap(x=>payEvents(x).map(e=>({...e,x})));if(!ev.length)return null;
+  const clash=off=>{const t=meetingOrder({...a,start:addD(today(),off)}),d=payEvents(t)[0];return d&&ev.find(e=>Math.abs(diffD(e.d,d.d))<=7)};
+  const first=clash(0);if(!first)return null;
+  for(const off of [7,14,21,28,35])if(!clash(off))return {off,why:T(`إذا بدأت اليوم يقع عربون هذه الطلبية في أسبوع ${payWord(first.k)} طلبية «${esc(orderName(first.x))}» (${fd(first.d)}).`,`If you start today, this order’s deposit falls in the same week as the ${payWord(first.k)} for “${esc(orderName(first.x))}” (${fd(first.d)}).`)};
+  return null}
+/* what happens this week across all orders, as a short list */
+function weekHTML(){const td=today(),end=addD(td,7),ev=[];
+  for(const o of openOrders()){const p=sched(o);p.rows.forEach((r,i)=>{if(r.act||i<p.cur||r.fe<td||r.fe>end)return;ev.push({d:r.fe,o,i,pay:[2,5].includes(i)})})}
+  ev.sort((a,b)=>a.d<b.d?-1:1);
+  const day=d=>new Date(d+'T00:00:00').toLocaleDateString(L==='ar'?'ar-EG-u-nu-latn':'en-GB',{weekday:'long',day:'numeric',month:'short'});
+  return `<section class="week"><h2>${T('هذا الأسبوع','This week')}</h2>${ev.length?`<ul>${ev.slice(0,6).map(e=>`<li><bdi class="wk-d">${day(e.d)}</bdi><span><b>${esc(orderName(e.o))}</b> · ${stageName(e.i)}${e.pay?` <span class="wk-pay">${ic('wallet','i sm')}${T('دفعة','payment')}</span>`:''}</span></li>`).join('')}</ul>`:`<p class="group-empty">${T('لا مواعيد خلال الأيام السبعة القادمة.','Nothing due in the next seven days.')}</p>`}</section>`}
+
+/* ============ follow-up round: after each update, the next step, then the next order ============ */
+function startRound(){const ids=homeOrders().filter(x=>!x.waiting).map(x=>x.o.id);if(!ids.length)return;ST.set('round',{ids,done:[],day:today()});go('order',{id:ids[0]})}
+function afterUpdate(o,msg){if(R.s!=='order')return toast(msg);later(()=>{
+  let rd=ST.get('round',null);if(rd&&rd.day!==today())rd=null;
+  if(rd&&!rd.done.includes(o.id)){rd.done.push(o.id);ST.set('round',rd)}
+  const next=firstActions(o)[0],need=homeOrders().filter(x=>!x.waiting&&x.o.id!==o.id&&!(rd&&rd.done.includes(x.o.id)));
+  const nx=rd?need.find(x=>rd.ids.includes(x.o.id))||need[0]:need[0];
+  const prog=rd?`<p class="xs muted">${T(`جولة المتابعة: ${rd.done.length} من ${rd.ids.length}`,`Follow-up round: ${rd.done.length} of ${rd.ids.length}`)}</p>`:'';
+  openSheet(T('سيد مشتروات · مدير المشروع','Mr. Purchase · project manager'),`
+    <p class="done-line">${ic('check','i sm')}<b>${esc(msg)}</b></p>${prog}
+    <div class="next-box"><small>${T('الخطوة التالية في','Next step in')} «${esc(orderName(o))}»</small><p>${next?`${kindIcon(next.kind)} ${esc(next.text)}`:T('لا شيء مطلوب الآن في هذه الطلبية.','Nothing needed on this order right now.')}</p></div>
+    ${nx?`<button class="btn wide" type="button" id="auNext">${T('الطلبية التالية','Next order')}: ${esc(orderName(nx.o))} ${ic(L==='ar'?'back':'arrow','i sm')}</button>`:rd?`<p class="done-line">${ic('flag','i sm')}<b>${T('انتهت جولة اليوم. أحسنت.','Today’s round is done. Well done.')}</b></p>`:''}
+    <div class="row" style="justify-content:space-between">${next?`<button class="btn ghost" type="button" id="auStay">${T('أكمل هذه الطلبية','Stay on this order')}</button>`:''}<button class="skip" type="button" id="auHome">${T('إلى الرئيسية','Back to home')}</button></div>`,(root,close)=>{
+      if(root.querySelector('#auNext'))root.querySelector('#auNext').onclick=()=>{close();go('order',{id:nx.o.id})};
+      if(root.querySelector('#auStay'))root.querySelector('#auStay').onclick=close;
+      root.querySelector('#auHome').onclick=()=>{close();if(rd&&!nx)ST.set('round',null);go('home')};
+    })})}
 
 /* ============ next action and order views ============ */
 const STAGE_WORDS=[
@@ -1190,7 +1268,7 @@ function openExecution(o,item){
     options,multi:q?.kind==='multi',text:q?.kind==='text',
     onSave:(v,skip)=>{
       if(skip)deferInput(o,item.key||a.k);else if(a)applyAssume(o,a,v);else{recordExecution(o,item.key,v);if(item.key==='concerns'){(deferred[o.id]||={}).concerns='answered';ST.set('deferredInputs',deferred)}}
-      save();render();if(!skip)toast(T('حُدّثت الطلبية','Order updated'));
+      save();render();if(!skip)afterUpdate(o,T('حُدّثت الطلبية','Order updated'));
     }
   });
 }
@@ -1210,7 +1288,7 @@ function askPayment(o,key,refresh=render){
       }
       save();
     }
-    refresh();if(!skip)toast(T('سُجّلت الدفعة','Payment recorded'));
+    refresh();if(!skip)afterUpdate(o,T('سُجّلت الدفعة','Payment recorded'));else afterUpdate(o,T('سُجّلت المرحلة','Stage recorded'));
   }});
 }
 function openStatus(o,mode='main'){
@@ -1234,7 +1312,7 @@ function openStatus(o,mode='main'){
       if(n)o.stages[i].extra=Math.max(0,diffD(addD(today(),n),planned));
       pendingStatus[o.id]={stage:i,until:n?addD(today(),n):r.fe>today()?r.fe:addD(today(),1)};
       ST.set('statusWait',pendingStatus);save();render();
-      toast(T(`حدّثتُ موعد الاستلام المتوقع إلى ${fd(sched(o).fore)}`,`Expected receipt updated to ${fd(sched(o).fore)}`));
+      afterUpdate(o,T(`حدّثتُ موعد الاستلام المتوقع إلى ${fd(sched(o).fore)}`,`Expected receipt updated to ${fd(sched(o).fore)}`));
     });
   const problems=[['delay',T('تأخير','Delay'),'cal'],['quality',T('الجودة','Quality'),'search'],['qty',T('الكمية','Quantity'),'boxes'],['cost',T('التكلفة','Cost'),'coin'],['pay',T('الدفع','Payment'),'wallet'],['docs',T('المستندات','Documents'),'stamp']];
   return show(T('ما نوع المشكلة؟','What kind of problem?'),problems.map(x=>answerTile(...x)).join(''),v=>{
@@ -1245,7 +1323,7 @@ function openStatus(o,mode='main'){
         o.stages[i].extra=(o.stages[i].extra||0)+n;
         o.issues.unshift({id:uid(),date:today(),t:`${problem} · ${stageName(i)}`,imp:n?T(`تأخير ${n} يوم`,`${n}-day delay`):'',act:'',res:false});
         delete pendingStatus[o.id];ST.set('statusWait',pendingStatus);save();render();
-        toast(T('سجّلتُ المشكلة وحدّثتُ الخطة','Issue recorded and plan updated'));
+        afterUpdate(o,T('سجّلتُ المشكلة وحدّثتُ الخطة','Issue recorded and plan updated'));
       });
   });
 }
@@ -1264,9 +1342,10 @@ function stageDone(o,i,date,override=false){
   delete pendingStatus[o.id];ST.set('statusWait',pendingStatus);
   save();render();
   const key=paymentField(i);
-  if(key)askPayment(o,key);else toast(T('سُجّلت المرحلة','Stage recorded'));
+  if(key)askPayment(o,key);else afterUpdate(o,T(`سُجّلت المرحلة: ${stageName(i)}`,`Stage recorded: ${stageName(i)}`));
 }
 const PM_NOTES={
+  program:['كل طلبية مشروع بخطته، والطلبيات معًا برنامج: نعرض للتاجر التعارض فقط (المال، والشحن، وطاقة المصنع) دون مخطط متداخل.','Each order is a project with its own plan; together they form a program. The trader sees only real conflicts over shared resources (cash, freight, supplier capacity), never an overlapping chart.'],
   items:['نطاق المنتج مفصّلًا بالأصناف ومجمّعًا حسب المورد، مثل قائمة مواد مبسطة. كل مورد حزمة عمل في الشراء.','Product scope broken down by item and grouped by supplier, like a simple bill of materials. Each supplier is a procurement work package.'],
   report:['انحراف مبسّط يبيّن أثر التأخير على موعد الاستلام دون حساب القيمة المكتسبة.','Simple variance shows how a delay changes expected receipt without requiring earned value data.'],
   charter:['الميثاق يحفظ الهدف والنطاق ومعيار الاستلام من إجابات يعرفها التاجر.','Kick-off answers document scope, objective and acceptance criteria using facts the trader already knows.'],
@@ -1331,12 +1410,14 @@ function riskSummary(o,p){
   const risks=openRisks(o,p),high=risks.filter(r=>r.score>=6),r=high[0]||risks[0];
   return r?T(`${high.length?`مخاطر كبيرة (${high.length})`:'أهم ما يحتاج انتباهك'} · ${tr(rLib(r.k).n)}. ${tr(rLib(r.k).m)}`,`${high.length?`High risks (${high.length})`:'Top thing to watch'} · ${tr(rLib(r.k).n)}. ${tr(rLib(r.k).m)}`):T('لا توجد مخاطر مفتوحة في الخطوات القادمة.','There are no open risks in the remaining steps.');
 }
+function pmProgram(){const all=openOrders(),f=all.flatMap(o=>coordFor(o).map(c=>({o,c}))).filter((v,i,a)=>a.findIndex(w=>w.c.text===v.c.text)===i);
+  return `<section class="card"><h2>Program schedule</h2><p class="small muted">All open orders on one axis. Each order keeps its own plan; conflicts for the trader's shared resources (cash, freight, supplier capacity) are surfaced as coordination notes.</p>${homeChart()}${f.length?`<ul class="small">${f.map(v=>`<li><b>${esc(orderName(v.o))}</b>: ${v.c.text}</li>`).join('')}</ul>`:'<p class="small muted">No cross-order conflicts.</p>'}${pmNote('program')}</section>`}
 function pmOrder(o,p){
   const c=costCalc(o);
   return `<section class="card"><div class="between"><div><h2>${T('تقرير حالة المشروع','Project Status Report')}</h2><p class="small muted">${completedWords(p)} · ${arrivalWords(o,p)}</p></div><a class="chipbtn" href="#about">${T('عن الأداة','About this tool')}</a></div>
     <div class="grid3"><div class="kpi"><b>${p.pct}%</b><span>${T('الإنجاز','Complete')}</span></div><div class="kpi"><b><bdi>${p.sv>0?'+':''}${p.sv}</bdi></b><span>${T('انحراف الجدول بالأيام','Schedule variance (days)')}</span></div><div class="kpi"><b>${c.cv===null?'—':`<bdi>${fmt(c.cv,1)}%</bdi>`}</b><span>${T('انحراف التكلفة','Cost variance')}</span></div></div>
     <p class="small">${T('الاستلام المخطط','Baseline receipt')} <bdi>${fd(p.base)}</bdi> · ${T('الاستلام المتوقع','Forecast receipt')} <bdi>${fd(p.fore)}</bdi></p>
-    ${miniGantt(o,p)}${pmNote('report')}</section>
+    ${miniGantt(o,p)}${pmNote('report')}</section>${pmProgram()}
     ${Object.keys(PGS).map(g=>`<div class="pgh"><i style="background:${PGS[g].c}"></i>${tr(PGS[g].n)}</div>${toolTiles(TOOLS.filter(t=>t.pg===g).map(t=>t.k))}`).join('')}`;
 }
 function actionRow(a,i){
@@ -1353,7 +1434,7 @@ function orderActions(o,p,items){
   const next=p.rows[p.cur+1];
   return `<section class="next-panel" aria-labelledby="next-title"><h2 id="next-title">${T('مطلوب منك الآن','What you need to do now')}</h2>
     ${actionRow(items[0],0)}${items.length>1?`<details class="more-actions"><summary>+ ${items.length-1} ${T('أخرى','more')}</summary>${items.slice(1).map((a,i)=>actionRow(a,i+1)).join('')}</details>`:''}</section>
-    ${next?`<p class="next-after"><b>${T('بعدها','After that')}</b><span>${stageName(p.cur+1)} · <bdi>${fd(next.fe)}</bdi></span></p>`:''}`;
+    ${next?`<p class="next-after"><b>${T('بعدها','After that')}</b><span>${stageName(p.cur+1)} · <bdi>${fd(next.fe)}</bdi></span></p>`:''}${coordHTML(o)}`;
 }
 function orderSwitch(cur){const list=orders.filter(o=>!o.closed);
   return `<nav class="order-switch" aria-label="${T('طلبياتك','Your orders')}"><div class="sw-in">${list.map(o=>{const [sc]=status(o,sched(o));return `<button type="button" class="sw ${o.id===cur.id?'on':''}" data-sw="${o.id}" ${o.id===cur.id?'aria-current="page"':''}><i class="dot s-${sc}" aria-hidden="true"></i><span>${esc(orderName(o))}</span></button>`}).join('')}<button type="button" class="sw add" data-swnew>${ic('plus','i sm')}<span>${T('طلبية','Order')}</span></button></div></nav>`}
@@ -1402,8 +1483,8 @@ function vOrder(m){
     if(a.type==='payment')return askPayment(o,a.key);
     if(a.type==='question'||a.type==='assumption')return openExecution(o,a);
     if(a.type==='close')return go('tool',{id:o.id,t:'close'});
-    if(a.type==='gate'){o.gates[a.key]=true;save();render();return}
-    a.task.done=true;save();render();
+    if(a.type==='gate'){o.gates[a.key]=true;save();render();afterUpdate(o,T('تمّ: ','Done: ')+a.text);return}
+    a.task.done=true;save();render();afterUpdate(o,T('تمّ: ','Done: ')+a.text);
   });
   $$('[data-sw]').forEach(b=>b.onclick=()=>go('order',{id:b.dataset.sw}));if($('[data-swnew]'))$('[data-swnew]').onclick=()=>ST.get('draft',null)?.i?resumeMeeting():newMeeting();
   bindHelp(m);
