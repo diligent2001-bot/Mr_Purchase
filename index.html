@@ -451,33 +451,6 @@ summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
 .next-box{background:var(--bg);border-radius:12px;padding:10px 12px;display:grid;gap:3px}
 .next-box small{color:var(--muted)}
 .next-box p{margin:0;font-weight:600}
-.ai-fab{position:fixed;z-index:8;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(var(--navh,62px) + 14px);display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--fg);font:inherit;font-weight:700;font-size:.92rem;cursor:pointer;box-shadow:0 6px 20px rgba(40,30,15,.18);min-height:48px}
-.ai-fab .seal{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--seal);color:var(--seal-ink);font-family:var(--f-zh);font-size:18px}
-.ai-fab.up{bottom:calc(var(--navh,62px) + 78px)}
-.ai-fab:hover{border-color:var(--brand)}
-.ai-sheet{max-height:92vh;height:92vh;display:flex;flex-direction:column}
-.ai-sheet>.sheet-body{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
-.ai-log{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px 8px}
-.ai-row{display:flex;gap:8px;align-items:flex-start}
-.ai-row .av{width:32px;height:32px;border-radius:8px;background:var(--seal);color:var(--seal-ink);display:grid;place-items:center;font-family:var(--f-zh);flex:none}
-.ai-b{background:var(--bg);border-radius:16px;border-start-start-radius:4px;padding:10px 12px;line-height:1.6;display:grid;gap:8px;max-width:88%;min-width:0;font-size:.95rem}
-.ai-row.me{justify-content:flex-end}
-.ai-row.me .ai-b{background:var(--brand);color:var(--brand-ink);border-start-start-radius:16px;border-start-end-radius:4px}
-.ai-list{margin:0;padding-inline-start:18px;display:grid;gap:4px}
-.ai-chips{display:flex;flex-wrap:wrap;gap:6px}
-.ai-msg{border:1px solid var(--line);border-radius:12px;padding:8px 10px;display:grid;gap:4px;background:var(--surface)}
-.ai-msg .zh{font-size:1.05rem;margin:0;text-align:left}
-.ai-msg p{margin:0}
-.ai-in{display:flex;gap:8px;align-items:center}
-.ai-in input{flex:1;font-size:1rem;padding:12px;border-radius:999px}
-.ai-in .btn{border-radius:50%;width:48px;height:48px;padding:0}
-.ai-note{margin:0;text-align:center}
-.ai-dots{display:inline-flex;gap:4px;padding:4px 0}
-.ai-dots i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:aidot 1s infinite ease-in-out}
-.ai-dots i:nth-child(2){animation-delay:.15s}.ai-dots i:nth-child(3){animation-delay:.3s}
-@keyframes aidot{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
-@media (prefers-reduced-motion:reduce){.ai-dots i{animation:none}}
-body.withvine .ai-fab{left:max(14px,env(safe-area-inset-left,0px))}
 .smart{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;padding:12px;border-radius:16px;background:var(--surface);border:1px solid var(--line);border-inline-start:3px solid var(--seal)}
 .smart .av{width:32px;height:32px;border-radius:8px;background:var(--seal);color:var(--seal-ink);display:grid;place-items:center;font-family:var(--f-zh);flex:none}
 .smart>div{display:grid;gap:5px;min-width:0}
@@ -491,6 +464,17 @@ body.withvine .ai-fab{left:max(14px,env(safe-area-inset-left,0px))}
 .mem-note{margin:0;display:flex;gap:6px;align-items:center;font-size:.85rem;color:var(--muted)}
 .tile.memo{border-color:var(--seal);border-style:dashed}
 .memtag{font-style:normal;font-size:.68rem;font-weight:700;color:var(--seal)}
+.tip{position:fixed;z-index:30;background:var(--fg);color:var(--bg);border-radius:14px;padding:10px 12px 8px;box-shadow:0 10px 30px rgba(20,15,8,.28);display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;animation:tipin .25s ease-out}
+.tip::before{content:"";position:absolute;left:calc(var(--ax,50%) - 7px);top:-7px;border:7px solid transparent;border-top:0;border-bottom-color:var(--fg)}
+.tip.above::before{top:auto;bottom:-7px;border-bottom:0;border-top:7px solid var(--fg)}
+.tip-seal{width:26px;height:26px;border-radius:7px;background:var(--seal);color:var(--seal-ink);display:grid;place-items:center;font-family:var(--f-zh);font-size:14px}
+.tip p{margin:0;font-size:.9rem;line-height:1.55}
+.tip-row{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tip .btn{background:var(--bg);color:var(--fg)}
+.tip .skip{color:color-mix(in srgb,var(--bg) 70%,transparent);font-size:.8rem}
+.tip-target{outline:2px solid var(--seal);outline-offset:3px;border-radius:12px;transition:outline-color .3s}
+@keyframes tipin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tip{animation:none}}
 </style>
 </head>
 <body style="margin:0">
@@ -762,7 +746,7 @@ function readLink(){
   else if(location.hash==='#en')L='en';
 }
 addEventListener('hashchange',()=>{readLink();render();window.scrollTo(0,0)});
-function go(s,x={}){if(s!=='order'||x.id!==R.id)smartOpen.id=null;$('#toast').hidden=true;if(location.hash)history.replaceState(null,'',location.pathname+location.search);R={s,...x};ST.set('route',R);render();window.scrollTo({top:0})}
+function go(s,x={}){tipClose(false);if(s!=='order'||x.id!==R.id)smartOpen.id=null;$('#toast').hidden=true;if(location.hash)history.replaceState(null,'',location.pathname+location.search);R={s,...x};ST.set('route',R);render();window.scrollTo({top:0})}
 function render(){const app=$('#app');app.lang=L;app.dir=L==='ar'?'rtl':'ltr';document.documentElement.lang=L;document.documentElement.dir=app.dir;document.title=T('سيد مشتروات','Mr. Purchase');
   $('#appName').innerHTML=T('سيد مشتروات','Mr. Purchase')+'<span class="zh" lang="zh">采购先生</span>';
   $('#langBtn').innerHTML=ic('globe','i sm')+(L==='ar'?'EN':'ع');
@@ -771,7 +755,7 @@ function render(){const app=$('#app');app.lang=L;app.dir=L==='ar'?'rtl':'ltr';do
   const cur=n=>R.s===n||(n==='home'&&['order','tool','new'].includes(R.s))||(n==='more'&&['lib','method','about'].includes(R.s));
   $('#bnav').innerHTML=NAV.map(n=>`<button type="button" data-nav="${n[0]}" ${cur(n[0])?'aria-current="page"':''}>${ic(n[1])}<span>${n[2]}</span>${n[3]?`<span class="badge">${n[3]}</span>`:''}</button>`).join('');
   $$('#bnav button').forEach(b=>b.onclick=()=>{if(b.dataset.nav==='new')return newMeeting();go(b.dataset.nav)});
-  app.classList.toggle('meeting',R.s==='new');document.body.classList.toggle('withvine',R.s==='home');later(drawVine);document.querySelector('nav.bottom').hidden=R.s==='new';app.classList.toggle('has-switch',R.s==='order'&&!PM);later(aiFab);later(()=>{const n=document.querySelector('nav.bottom');if(n&&!n.hidden)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')});
+  app.classList.toggle('meeting',R.s==='new');document.body.classList.toggle('withvine',R.s==='home');later(drawVine);document.querySelector('nav.bottom').hidden=R.s==='new';app.classList.toggle('has-switch',R.s==='order'&&!PM);if(!PM)later(tipNext);later(()=>{const n=document.querySelector('nav.bottom');if(n&&!n.hidden)document.documentElement.style.setProperty('--navh',n.offsetHeight+'px')});
   ({home:vHome,new:vNew,order:vOrder,tool:vTool,tasks:vTasks,alerts:vAlerts,more:vMore,lib:vLib,method:vMethod,about:vAbout,author:vAuthor}[R.s]||vHome)($('#main'))}
 $('#langBtn').onclick=()=>{L=L==='ar'?'en':'ar';ST.set('lang',L);render()};
 
@@ -935,6 +919,7 @@ function canvasMini(o,a,arts,last){const p=sched(o),on=k=>arts.includes(k);
   return `<div class="canvas mini ${last?'pop':''}"><div class="between" style="flex-wrap:nowrap"><div class="ttlrow">${ic(a.cat?catOf(o).ic:'charter','i')}<div><b>${a.cat||(a.items&&a.items.length)?esc(a.name||itemsLabel(a.items)||tr(catOf(o).n)):T('خطة مشروعك','Your project plan')}</b><div class="xs muted">${T('خطة الطلبية','Order plan')}${arr}</div></div></div><button class="chipbtn" type="button" id="cvT">${T('اعرض الخطة','Show plan')}</button></div>
    <div class="segs" title="${esc(ARTS.map(([k,n])=>(on(k)?'✓ ':'○ ')+tr(n)).join(' · '))}">${ARTS.map(([k])=>`<i class="${on(k)?'on':''}"></i>`).join('')}</div></div>`}
 function vNew(m){
+  later(tipNext);
   loadMeeting();
   W.step=W.i+1;ST.set('draft',W);
   const qs=kickoffQuestions(W.a);
@@ -1096,118 +1081,45 @@ function afterUpdate(o,msg){const p0=sched(o),ch=planChanges(o,p0,MEM.snap[o.id]
     })})}
 
 
-/* ============ «اسأل سيد مشتروات»: the assistant ============
-   A conversational assistant that answers from the trader's own order data. It runs on the device with written rules
-   (intent detection in Arabic, Sudanese wording and English), so it works offline and in China, and no data leaves the phone.
-   It never invents a number: every answer is read from the plan, and every action it offers asks before changing anything. */
-const AI_ACTS=new Map();let aiSeq=0;
-const aiAct=(label,fn,main)=>{const id='a'+(++aiSeq);AI_ACTS.set(id,fn);return `<button type="button" class="btn sm ${main?'':'ghost'}" data-ai="${id}">${label}</button>`};
-const aiNorm=t=>String(t||'').toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').replace(/[؟?!.,،؛:"'«»()]/g,' ').replace(/\s+/g,' ').trim();
-const aiHas=(n,words)=>words.reduce((sc,w)=>sc+(n.includes(aiNorm(w))?1:0),0);
-const AI_INTENTS={
-  hello:['السلام','سلام','اهلا','مرحبا','صباح','مساء','hello','hi ','hey','ازيك','كيفك'],
-  thanks:['شكرا','مشكور','تسلم','ممتاز','تمام','thank','great','جزاك'],
-  help:['ماذا تستطيع','شنو بتعمل','ساعدني','مساعده','help','what can you','كيف استخدم','كيف اشتغل'],
-  next:['ماذا افعل','شنو اعمل','اعمل شنو','الخطوه','المطلوب','التالي','بعدين','next','what should','todo','what do i do','وين وصلنا','وصلنا وين'],
-  eta:['متي تصل','متين تصل','بتصل','توصل','يصل','الوصول','موعد','تاريخ','arrive','when','eta','متي','متين','بتجي','تجي'],
-  late:['متاخر','اتاخر','تاخير','تأخير','late','delay','behind','ليه اتاخرت'],
-  cost:['كم تكلف','التكلفه','تكلفه','كم حق','السعر','الميزانيه','فلوس','مبلغ','cost','price','budget','how much','دولار','تكاليف'],
-  pay:['ادفع','الدفع','دفعه','العربون','الباقي','pay','deposit','balance','قبل ما ادفع','قبل الدفع'],
-  risk:['خطر','مخاطر','مشكله محتمله','يخطئ','risk','wrong','اخاف','قلقان','قلق'],
-  msg:['رساله','اكتب للمورد','قول للمورد','صيني','بالصيني','ترجم','message','supplier','chinese','translate','wechat','ويتشات'],
-  week:['هذا الاسبوع','الاسبوع','الايام الجايه','this week','next days','coming days'],
-  orders:['طلبياتي','كل الطلبيات','ملخص','وضع الطلبيات','orders','overview','summary'],
-  coord:['تعارض','تنسيق','طلبيتين','الطلبيات الاخري','نجمع','تجميع','consolidat','coordinat','clash'],
-  hol:['عطله','عطلة','اجازه','راس السنه','العيد الصيني','holiday','new year','golden week','الاسبوع الذهبي'],
-  fx:['يوان','rmb','cny','سعر الصرف','صرف','حول','بالدولار','exchange','convert'],
-  term:['ما معني','يعني شنو','شنو يعني','معني','اشرح','what is','what does','explain','meaning'],
-  done:['وصلت','وصل','انتهي','انتهت','خلص','خلصت','اكتمل','اكتملت','دفعت','استلمت','شحنت','حملت','تم ','وافقت','اتفقت','جاهز','جهز','arrived','finished','paid','received','shipped','done','approved','ready']
-};
-const STAGE_KEYS=[['اتفاق','اتفقت','agree'],['عينه','العينه','sample'],['عربون','deposit'],['انتاج','تصنيع','جهز','جاهز','production','made','ready'],['فحص','inspect'],['باقي','balance'],['شحن','شحنت','حملت','تحميل','ship','load'],['وصلت الشحنه','وصول','ميناء','بورتسودان','arriv','port'],['جمارك','تخليص','customs','clear'],['استلمت','استلام','receiv','counted']];
-const AI_TERMS=[
-  [['raci','من يفعل ماذا','رasi'],{ar:'RACI جدول يوضح في كل خطوة: من ينفّذ (R)، ومن يتحمّل القرار النهائي (A)، ومن يُستشار (C)، ومن يُبلَّغ (I).',en:'RACI shows, for each step, who does it (R), who owns the decision (A), who is consulted (C) and who is informed (I).'},'stake'],
-  [['wbs','هيكل','تجزئه'],{ar:'هيكل تجزئة العمل: الطلبية مقسّمة إلى خطوات صغيرة يمكن متابعتها، من الاتفاق إلى الاستلام.',en:'Work breakdown structure: the order split into small steps you can track, from agreement to receipt.'},'wbs'],
-  [['gantt','جانت','مخطط'],{ar:'مخطط جانت: كل خطوة شريط على التقويم، فترى متى تبدأ ومتى تنتهي، وهل تأخرت.',en:'Gantt chart: each step is a bar on a calendar, so you see when it starts, ends and whether it slipped.'},'gantt'],
-  [['baseline','خط الاساس','الخطه الاصليه'],{ar:'خط الأساس: الخطة كما اتفقت عليها أول مرة، نقارن بها ما يحدث فعلًا.',en:'Baseline: the plan as first agreed, used to compare with what really happens.'},'gantt'],
-  [['variance','انحراف'],{ar:'الانحراف: الفرق بين الخطة والواقع. مثلًا «متأخرة 6 أيام» انحراف في الجدول.',en:'Variance: the gap between plan and reality, e.g. “6 days behind” is a schedule variance.'},'gantt'],
-  [['افتراض','assumption','تقديري'],{ar:'سجل الافتراضات: أرقام قدّرناها لك (مثل مدة الشحن). أكّدها عندما تعرف الرقم الحقيقي.',en:'Assumption log: figures we estimated for you (like shipping time). Confirm them when you know the real number.'},'assume'],
-  [['ميثاق','charter'],{ar:'ميثاق المشروع: صفحة واحدة فيها ما تشتريه، ولماذا، وموعدك، وما يعتبر نجاحًا.',en:'Project charter: one page with what you buy, why, your deadline and what counts as success.'},'charter'],
-  [['بوابه','gate','فحص قبل'],{ar:'بوابة الجودة: أشياء تتأكد منها قبل أن تدفع أو تشحن، لأن الدفع هو لحظة سيطرتك.',en:'Quality gate: things to check before you pay or ship, because paying is your moment of control.'},'quality'],
-  [['مخاطر','risk register','سجل المخاطر'],{ar:'سجل المخاطر: ما قد يحدث، ومدى احتماله وأثره، وما تفعله مبكرًا لتتجنبه.',en:'Risk register: what might happen, how likely and how serious, and what you do early to avoid it.'},'risks'],
-  [['برنامج','program','محفظه','portfolio'],{ar:'البرنامج: طلبياتك معًا. كل طلبية مشروع بخطته، وأنا أنبّهك فقط عندما تتعارض.',en:'Program: your orders together. Each order is a project with its own plan; I only warn you when they clash.'},'gantt']
-];
-function aiOrder(n){const list=openOrders();if(!list.length)return null;
-  const named=list.find(o=>{const k=aiNorm(orderName(o));return k&&n.includes(k)||(o.items||[]).some(x=>n.includes(aiNorm(x.n)))});
-  if(named)return named;if((R.s==='order'||R.s==='tool')&&R.id)return orders.find(o=>o.id===R.id)||list[0];
-  return (homeOrders().find(x=>!x.waiting)||{o:list[0]}).o}
-function aiIntent(n){if(aiHas(n,AI_INTENTS.coord))return 'coord';let best='',sc=0;for(const [k,w] of Object.entries(AI_INTENTS)){const v=aiHas(n,w);if(v>sc){sc=v;best=k}}
-  if(AI_INTENTS.done.some(w=>n.includes(aiNorm(w)))&&STAGE_KEYS.some(ks=>ks.some(w=>n.includes(aiNorm(w))))&&!/[؟?]|هل|متي|متين|when|كم/.test(n))return 'done';
-  if(best==='done'&&!STAGE_KEYS.some(ks=>ks.some(w=>n.includes(aiNorm(w)))))return sc>0?'next':'';
-  return sc?best:''}
-const nm=o=>`«${esc(orderName(o))}»`;
-const AI_SUGGEST=()=>[T('ماذا أفعل الآن؟','What should I do now?'),T('متى تصل البضاعة؟','When will the goods arrive?'),T('كم ستكلفني؟','How much will it cost?'),T('هل أدفع الآن؟','Should I pay now?'),T('اكتب رسالة للمورد بالصيني','Write a Chinese message to the supplier'),T('ما الذي قد يخطئ؟','What could go wrong?')];
-function aiAnswer(q){const n=aiNorm(q),o=aiOrder(n),intent=aiIntent(n);
-  if(!o&&!['hello','thanks','help','term',''].includes(intent))return {html:T('لا توجد طلبية مفتوحة بعد. أنشئ طلبية وسأتابعها معك خطوة بخطوة.','There is no open order yet. Start one and I will follow it with you step by step.')+`<div class="row">${aiAct(T('ابدأ طلبية','Start an order'),()=>{closeAI();newMeeting()},1)}</div>`};
-  const p=o?sched(o):null;
-  switch(intent){
-    case 'hello':return {html:T(`أهلًا بك. أنا سيد مشتروات، مدير مشروع طلبيتك.${o?` معك الآن ${nm(o)}.`:''} اسألني عن الخطوة التالية، أو الموعد، أو التكلفة، أو اطلب رسالة للمورد بالصيني.`,`Hello. I am Mr. Purchase, your order’s project manager.${o?` We are on ${nm(o)}.`:''} Ask me about the next step, dates, cost, or ask for a Chinese message to the supplier.`),chips:AI_SUGGEST()};
-    case 'thanks':return {html:T('العفو. أنا هنا متى احتجتني.','You are welcome. I am here whenever you need me.'),chips:[T('ماذا أفعل الآن؟','What should I do now?')]};
-    case 'help':return {html:T('أستطيع أن: أخبرك بالمطلوب منك الآن، ومتى تصل البضاعة ولماذا تأخرت، وكم تكلف وما الناقص، وهل الدفع آمن الآن، وأكتب لك رسالة للمورد بالصيني، وأشرح أي مصطلح، وأسجّل أن مرحلة انتهت إذا أخبرتني (مثل «وصلت العينة»). أعمل من بيانات طلبياتك على جهازك فقط.','I can tell you what you need to do now, when the goods arrive and why they are late, what it costs and what is missing, whether paying now is safe, write a Chinese message to the supplier, explain any term, and record that a stage finished when you tell me (e.g. “the sample arrived”). I work only from your orders on this device.'),chips:AI_SUGGEST()};
-    case 'next':{const it=firstActions(o,p);if(!it.length)return {html:T(`لا شيء مطلوب منك الآن في ${nm(o)}.`,`Nothing is needed from you on ${nm(o)} right now.`)};
-      return {html:`${T(`المطلوب منك في ${nm(o)}:`,`What ${nm(o)} needs from you:`)}<ol class="ai-list">${it.map(a=>`<li>${kindIcon(a.kind)} ${esc(a.text)}</li>`).join('')}</ol><div class="row">${aiAct(T('افتح الطلبية','Open the order'),()=>{closeAI();go('order',{id:o.id})},1)}${it[0].type==='status'?aiAct(T('حدّث الحالة الآن','Update status now'),()=>{closeAI();go('order',{id:o.id});later(()=>openStatus(o))}):''}</div>`};}
-    case 'eta':case 'late':{const d=delayWords(p.sv),why=o.issues.filter(i=>!i.res).slice(0,1)[0];
-      if(intent==='late'&&p.sv<=0)return {html:T(`${nm(o)} ليست متأخرة: تستلمها حوالي <b>${fd(p.fore)}</b> حسب خطتك.${o.target&&o.target<p.fore?` لكنها بعد موعدك (${fd(o.target)}).`:''}`,`${nm(o)} is not late: you receive it around <b>${fd(p.fore)}</b>, on plan.${o.target&&o.target<p.fore?` It is after your deadline (${fd(o.target)}) though.`:''}`),chips:[T('ماذا أفعل الآن؟','What should I do now?')]};
-      const shipQ=/شحن|ship/.test(n)&&!o.stages[6].act;
-      return {html:`${shipQ?T(`تُشحن البضاعة حوالي <b>${fd(p.rows[6].fe)}</b>. `,`The goods ship around <b>${fd(p.rows[6].fe)}</b>. `):''}${arrivalWords(o,p)}، ${T('وتستلم البضاعة حوالي','and you receive the goods around')} <b>${fd(p.fore)}</b>.${d?` ${d}${p.sv>0?T(` (كانت ${fd(p.base)})`,` (was ${fd(p.base)})`):''}.`:` ${T('حسب الخطة.','On plan.')}`}${p.sv>0?` ${why?T(`السبب المسجّل: ${esc(why.t)}.`,`Recorded reason: ${esc(why.t)}.`):T(`الخطوة الحالية: ${stageName(p.cur)}، وموعدها ${fd(p.rows[p.cur]?.fe)}.`,`Current step: ${stageName(p.cur)}, due ${fd(p.rows[p.cur]?.fe)}.`)}`:''}${o.target?` ${o.target>=p.fore?T(`تصل قبل موعدك (${fd(o.target)}).`,`Ahead of your deadline (${fd(o.target)}).`):T(`⚠️ بعد موعدك (${fd(o.target)}) بـ ${diffD(p.fore,o.target)} يومًا.`,`⚠️ ${diffD(p.fore,o.target)} days after your deadline (${fd(o.target)}).`)}`:''}<div class="row">${aiAct(T('اعرض المخطط','Show the chart'),()=>{closeAI();go('tool',{id:o.id,t:'gantt',door:'plan'})},1)}</div>`,chips:[T('ماذا أفعل الآن؟','What should I do now?')]};}
-    case 'cost':{const unk=budgetLines(o).filter(x=>x[3]==='unk').map(x=>x[1]);
-      return {html:`${T(`تكاليف ${nm(o)}:`,`Costs of ${nm(o)}:`)} ${budgetSummary(o)}.${has(o.cost.price)&&o.qty?` ${T('القطعة حوالي','About')} ${money(costCalc(o).unit)} ${T('',' per unit')}.`:''}${unk.length?` ${T('لا نعرف بعد:','Not known yet:')} ${unk.map(esc).join(T('، ',', '))}. ${T('اطلب عروض أسعار مكتوبة لها.','Ask for written quotes for them.')}`:''}<div class="row">${aiAct(T('افتح التكاليف','Open costs'),()=>{closeAI();go('tool',{id:o.id,t:'budget',door:'budget'})},1)}</div>`};}
-    case 'pay':{const i=p.cur,gate=STAGES[i]?.gate||STAGES[i+1]?.gate||(i<2?'g1':i<5?'g2':'g3'),[d,t]=gDone(o,gate),left=gItems(o,gate).filter((_,k)=>!o.gates[gate+'-'+k]);
-      return {html:left.length?`${T(`قبل الدفعة القادمة في ${nm(o)} باقي ${left.length} من ${t} فحوص:`,`Before the next payment on ${nm(o)}, ${left.length} of ${t} checks are open:`)}<ul class="ai-list">${left.map(x=>`<li>${esc(tr(x))}</li>`).join('')}</ul>${T('لا تدفع قبل أن تكملها: الدفع هو لحظة سيطرتك على المورد.','Do not pay before they are done: paying is your moment of control over the supplier.')}<div class="row">${aiAct(T('افتح الفحوص','Open the checks'),()=>{closeAI();go('tool',{id:o.id,t:'quality',door:'risk'})},1)}</div>`
-        :`${T(`كل فحوص ما قبل الدفعة في ${nm(o)} مكتملة (${d}/${t}). اطلب تأكيدًا مكتوبًا بالاستلام بعد أن تدفع.`,`All pre-payment checks on ${nm(o)} are done (${d}/${t}). Get written confirmation of receipt after you pay.`)}<div class="row">${aiAct(T('رسالة تأكيد بالصيني','Chinese confirmation message'),()=>aiReply(T('اكتب رسالة تأكيد استلام العربون','Write a deposit confirmation message')),1)}</div>`};}
-    case 'risk':{const r=openRisks(o,p).slice(0,3);if(!r.length)return {html:T(`لا مخاطر مفتوحة في الخطوات القادمة من ${nm(o)}.`,`No open risks in the coming steps of ${nm(o)}.`)};
-      return {html:`${T(`أهم ما قد يخطئ في ${nm(o)}:`,`Top risks on ${nm(o)}:`)}<ul class="ai-list">${r.map(x=>`<li><b>${x.score>=6?T('كبير','high'):x.score>=3?T('متوسط','medium'):T('صغير','low')}:</b> ${esc(tr(rLib(x.k).n))}. ${esc(tr(rLib(x.k).m))}</li>`).join('')}</ul><div class="row">${aiAct(T('افتح المخاطر','Open risks'),()=>{closeAI();go('tool',{id:o.id,t:'risks',door:'risk'})},1)}</div>`};}
-    case 'msg':{const topics=[[['عينه','sample','صور'],1],[['رخصه','license','licence','اسم الشركه'],2],[['عربون','deposit','استلام الدفعه','تاكيد'],3],[['انتاج','production','تقدم'],4],[['موعد','تسليم','delivery','متي'],5],[['تعبئه','فاتوره','packing','invoice'],6],[['سعر','عرض','quote','price'],0]];
-      const hit=topics.find(t=>t[0].some(w=>n.includes(aiNorm(w))));const pick=hit?[hit[1]]:[0,1,4];
-      return {html:`${hit?T('هذه الرسالة جاهزة. انسخها وأرسلها في WeChat:','Here is the message. Copy it and send it on WeChat:'):T('اختر الرسالة التي تحتاجها:','Pick the message you need:')}${pick.map(k=>{const m=MSGS[k],zh=m.zh(o.qty);return `<div class="ai-msg"><b>${esc(tr(m.t))}</b><p class="zh" lang="zh" dir="ltr">${esc(zh)}</p><p class="small muted">${esc(tr(m.a))}</p>${aiAct(T('انسخ بالصيني','Copy in Chinese'),()=>copy(zh),1)}</div>`}).join('')}`,chips:hit?[]:[T('رسالة طلب صور العينة','Sample photos message'),T('رسالة الرخصة التجارية','Business licence message'),T('رسالة قائمة التعبئة','Packing list message')]};}
-    case 'week':{const td=today(),end=addD(td,7),ev=[];for(const x of openOrders()){const px=sched(x);px.rows.forEach((r,i)=>{if(!r.act&&i>=px.cur&&r.fe>=td&&r.fe<=end)ev.push({d:r.fe,x,i})})}ev.sort((a,b)=>a.d<b.d?-1:1);
-      return {html:ev.length?`${T('خلال الأيام السبعة القادمة:','In the next seven days:')}<ul class="ai-list">${ev.slice(0,6).map(e=>`<li><b>${fd(e.d)}</b> · ${esc(orderName(e.x))}: ${stageName(e.i)}${[2,5].includes(e.i)?T(' (دفعة)',' (payment)'):''}</li>`).join('')}</ul>`:T('لا مواعيد خلال الأيام السبعة القادمة.','Nothing is due in the next seven days.'),chips:[T('هل في تعارض بين طلبياتي؟','Do my orders clash?'),T('ماذا أفعل الآن؟','What should I do now?')]};}
-    case 'orders':case 'coord':{const list=homeOrders(),notes=uniqCoord(openOrders().flatMap(x=>coordFor(x).map(c=>({o:x,c}))));
-      const sum=intent==='orders'?`${T(`عندك ${list.length} ${list.length===1?'طلبية مفتوحة':'طلبيات مفتوحة'}:`,`You have ${list.length} open order(s):`)}<ul class="ai-list">${list.map(x=>`<li><b>${esc(orderName(x.o))}</b>: ${x.item?esc(x.item.text):T('بانتظار طرف آخر','waiting on someone else')} · ${T('تستلم حوالي','receipt around')} ${fd(x.p.fore)}</li>`).join('')}</ul>`:'';
-      return {html:`${sum}${notes.length?`${intent==='coord'?T('نعم، وجدت ما يحتاج تنسيقًا:','Yes, these need coordinating:'):`<p><b>${T('تنسيق:','Coordination:')}</b></p>`}<ul class="ai-list">${notes.slice(0,3).map(v=>`<li>${v.c.text}</li>`).join('')}</ul>`:T('لا تعارض بين طلبياتك: الدفعات والشحنات متباعدة.','No clashes between your orders: payments and shipments are apart.')}${list.filter(x=>!x.waiting).length>1?`<div class="row">${aiAct(T('ابدأ جولة المتابعة','Start the follow-up round'),()=>{closeAI();startRound()},1)}</div>`:''}`};}
-    case 'hol':{const h=HOL.filter(x=>x[1]>=today()).slice(0,2),pr=p.rows[3],hit=h.find(x=>pr.fs<=x[1]&&pr.fe>=x[0]);
-      return {html:`${h.map(x=>`${esc(tr(x[2]))}: ${fd(x[0])} – ${fd(x[1])}`).join('<br>')}<br>${hit?T(`⚠️ إنتاج ${nm(o)} يتقاطع مع ${esc(tr(hit[2]))}. اطلب الطلبية قبلها بشهر، واسأل المصنع عن موعد إغلاقه وعودته.`,`⚠️ Production of ${nm(o)} overlaps the ${esc(tr(hit[2]))}. Order a month earlier and ask the factory when it closes and reopens.`):T(`إنتاج ${nm(o)} لا يتقاطع مع عطلة قريبة.`,`Production of ${nm(o)} does not overlap a near holiday.`)}`};}
-    case 'fx':{const fx=+o.cost.fx||7.1,num=+(q.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).match(/[\d.]+/)||[0])[0];const usd=/دولار|\$|usd/.test(n)&&!/يوان|rmb|cny|¥/.test(n);
-      return {html:num?(usd?`${num} $ ≈ <b>¥${fmt(num*fx,0)}</b>`:`¥${num} ≈ <b>${money(num/fx)}</b>`)+` · ${T('سعر الصرف في طلبيتك','exchange rate in your order')}: ${fx} ¥/$${o.assume.some(a=>a.ref.fx&&!a.ok)?T(' (تقديري)',' (estimated)'):''}`:T(`سعر الصرف في ${nm(o)}: ${fx} يوان للدولار. اكتب المبلغ، مثل «كم 5000 يوان بالدولار».`,`Exchange rate in ${nm(o)}: ${fx} ¥ per US$. Type an amount, e.g. “5000 yuan in dollars”.`)};}
-    case 'term':{const t=AI_TERMS.find(x=>x[0].some(w=>n.includes(aiNorm(w))));
-      return t?{html:`${tr(t[1])}<div class="row">${o?aiAct(T('أرني إياه في طلبيتي','Show me in my order'),()=>{closeAI();go('tool',{id:o.id,t:t[2]})},1):''}</div>`}:{html:T('أي مصطلح تقصد؟ مثلًا: RACI، جانت، خط الأساس، سجل الافتراضات، بوابة الجودة.','Which term? For example: RACI, Gantt, baseline, assumption log, quality gate.'),chips:['RACI',T('ما معنى جانت؟','What is a Gantt chart?'),T('ما معنى خط الأساس؟','What is a baseline?')]};}
-    case 'done':{const si=STAGE_KEYS.findIndex(ks=>ks.some(w=>n.includes(aiNorm(w))));
-      if(si<0)return {html:T('أي مرحلة انتهت؟','Which stage finished?')};
-      if(o.stages[si].act)return {html:T(`${stageName(si)} مسجّلة من قبل في ${nm(o)} (${fd(o.stages[si].act)}).`,`${stageName(si)} is already recorded on ${nm(o)} (${fd(o.stages[si].act)}).`)};
-      if(si!==p.cur)return {html:T(`الخطوة الحالية في ${nm(o)} هي ${stageName(p.cur)}، و${stageName(si)} تأتي ${si>p.cur?'بعدها':'قبلها'}. سجّل الخطوات بالترتيب.`,`The current step on ${nm(o)} is ${stageName(p.cur)}; ${stageName(si)} comes ${si>p.cur?'later':'earlier'}. Record steps in order.`)+(si>p.cur?`<div class="row">${aiAct(T(`سجّل «${stageName(p.cur)}» أولًا`,`Record “${stageName(p.cur)}” first`),()=>{closeAI();go('order',{id:o.id});later(()=>openStatus(o))},1)}</div>`:''),chips:[T('ماذا أفعل الآن؟','What should I do now?')]};
-      return {html:`${T(`فهمت: ${stageName(si)} انتهت في ${nm(o)}. هل أسجّلها بتاريخ اليوم؟`,`Got it: ${stageName(si)} finished on ${nm(o)}. Shall I record it as today?`)}<div class="row">${aiAct(T('نعم، سجّلها','Yes, record it'),()=>{closeAI();go('order',{id:o.id});later(()=>stageDone(o,si,today()))},1)}${aiAct(T('في يوم سابق','On an earlier day'),()=>{closeAI();go('order',{id:o.id});later(()=>openStatus(o,'early'))})}</div>`};}
-  }
-  return {html:T('لم أفهم سؤالك تمامًا، ولا أريد أن أخمّن. جرّب أحد هذه الأسئلة، أو اكتبه بطريقة أخرى:','I did not quite understand, and I do not want to guess. Try one of these, or ask another way:'),chips:AI_SUGGEST()}}
-let aiLog=[];
-function aiBubble(m){return m.me?`<div class="ai-row me"><div class="ai-b">${esc(m.t)}</div></div>`:`<div class="ai-row"><span class="av" aria-hidden="true">采</span><div class="ai-b">${m.h}${m.c&&m.c.length?`<div class="ai-chips">${m.c.map(c=>`<button type="button" class="sugchip" data-q="${esc(c)}">${esc(c)}</button>`).join('')}</div>`:''}</div></div>`}
-function aiDraw(){const box=$('#aiLog');if(!box)return;box.innerHTML=aiLog.map(aiBubble).join('');
-  box.querySelectorAll('[data-ai]').forEach(b=>b.onclick=()=>{const f=AI_ACTS.get(b.dataset.ai);if(f)f()});
-  box.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>aiReply(b.dataset.q));box.scrollTop=box.scrollHeight}
-function aiReply(q){q=String(q||'').trim();if(!q)return;aiLog.push({me:1,t:q});aiLog.push({typing:1,h:'<span class="ai-dots" aria-label="…"><i></i><i></i><i></i></span>'});aiDraw();
-  const r=aiAnswer(q),wait=matchMedia('(prefers-reduced-motion: reduce)').matches?0:Math.min(900,350+q.length*12);
-  setTimeout(()=>{aiLog=aiLog.filter(m=>!m.typing);aiLog.push({h:r.html,c:r.chips});aiDraw()},wait)}
-let closeAI=()=>{};
-function openAI(){if($('.pop-wrap'))return;const o=aiOrder('');
-  if(!aiLog.length)aiLog.push({h:T(`أهلًا، أنا سيد مشتروات. ${o?`معك الآن ${nm(o)}. `:''}اسألني بكلامك العادي، مثل «متين تصل البضاعة؟» أو «وصلت العينة».`,`Hi, I am Mr. Purchase. ${o?`We are on ${nm(o)}. `:''}Ask in your own words, like “when will the goods arrive?” or “the sample arrived”.`),c:AI_SUGGEST().slice(0,4)});
-  openSheet(T('اسأل سيد مشتروات','Ask Mr. Purchase'),`<div class="ai-log" id="aiLog" aria-live="polite"></div>
-    <form class="ai-in" id="aiForm"><input id="aiQ" autocomplete="off" placeholder="${T('اكتب سؤالك…','Type your question…')}" aria-label="${T('سؤالك','Your question')}"><button class="btn" type="submit" aria-label="${T('أرسل','Send')}">${ic(L==='ar'?'back':'arrow')}</button></form>
-    <p class="xs muted ai-note">${T('يعمل على جهازك من بيانات طلبياتك فقط، بلا إنترنت. لا يغيّر شيئًا قبل أن تؤكد.','Runs on your device from your own orders, offline. It changes nothing before you confirm.')}</p>`,(root,close)=>{
-    root.closest('.sheet').classList.add('ai-sheet');closeAI=close;aiDraw();
-    root.querySelector('#aiForm').onsubmit=e=>{e.preventDefault();const i=root.querySelector('#aiQ');aiReply(i.value);i.value=''};
-    later(()=>root.querySelector('#aiQ').focus())})}
-function aiFab(){let b=$('#aiFab');if(!b){b=document.createElement('button');b.id='aiFab';b.type='button';b.className='ai-fab';b.onclick=openAI;document.body.append(b)}
-  b.innerHTML=`<span class="seal" aria-hidden="true">采</span><span>${T('اسأل','Ask')}</span>`;b.setAttribute('aria-label',T('اسأل سيد مشتروات','Ask Mr. Purchase'));
-  b.hidden=R.s==='new';b.classList.toggle('up',R.s==='order'&&!PM)}
 
+/* ============ floating tips: teach the tool once, quietly ============
+   One tip at a time, only for what is on screen now, only once per tip (remembered on the phone), never over a window,
+   at most three per session, and never again after «أوقف النصائح». A tip is skipped when the trader already uses the feature. */
+const TIPS=[
+  {k:'h-start',on:'home',el:'#bNew',when:()=>!orders.some(o=>!o.example),t:['ابدأ من هنا: سبعة أسئلة فقط، وأبني لك خطة الطلبية أثناء إجابتك.','Start here: just seven questions, and I build the order plan while you answer.']},
+  {k:'h-example',on:'home',el:'[data-open]',when:()=>orders.some(o=>o.example)&&!MEM.seen[(orders.find(o=>o.example)||{}).id],t:['هذه طلبية مثال. افتحها لترى كيف أتابع الطلبية معك خطوة بخطوة.','This is an example order. Open it to see how I follow an order with you, step by step.']},
+  {k:'h-round',on:'home',el:'#bRound',t:['جولة المتابعة تمرّ بك على كل طلبية تحتاجك، واحدة بعد الأخرى، في دقيقتين.','The follow-up round takes you through every order that needs you, one after another, in two minutes.']},
+  {k:'h-chart',on:'home',el:'.home-chart',when:()=>openOrders().length>1,t:['هنا مواعيد كل طلبياتك على تقويم واحد. النقاط البرتقالية دفعات، والخط الأحمر اليوم.','All your orders on one calendar. Orange dots are payments; the red line is today.']},
+  {k:'h-name',on:'home',el:'#askName',when:()=>orders.some(o=>!o.example),t:['أخبرني باسمك لأناديك به.','Tell me your name so I can call you by it.']},
+  {k:'o-now',on:'order',el:'.next-panel',t:['هنا فقط ما عليك: «أدخل» معلومة أحتاجها، و«نفّذ» عمل تقوم به أنت. الباقي أتابعه أنا.','Only what is yours is here: «Enter» is information I need, «Do» is something you do. I follow the rest.']},
+  {k:'o-smart',on:'order',el:'.smart',t:['أتذكر ما حدث في طلبيتك، وأخبرك هنا بما تغيّر منذ آخر زيارة وبما يستحق انتباهك.','I remember what happened on your order and tell you here what changed since your last visit and what needs attention.']},
+  {k:'o-doors',on:'order',el:'.order-doors',t:['التفاصيل هنا عندما تحتاجها: اضغط أي بطاقة لترى الخطة أو التكاليف أو المخاطر.','Details are here when you need them: tap any card to see the plan, costs or risks.']},
+  {k:'o-switch',on:'order',el:'.order-switch',when:()=>openOrders().length>1,t:['انتقل بين طلبياتك من هنا دون الرجوع للرئيسية.','Switch between your orders here without going back home.']},
+  {k:'o-term',on:'order',el:'.term-help',t:['اضغط «؟» بجانب أي مصطلح وأشرحه لك بجملة.','Tap «?» next to any term and I explain it in one sentence.']},
+  {k:'m-goods',on:'new',el:'#gIn',t:['اكتب البضاعة كما تسميها أنت. تستطيع إضافة أكثر من صنف.','Type the goods the way you call them. You can add several items.']},
+  {k:'m-plan',on:'new',el:'#cvT',when:()=>W&&W.i>=2,t:['خطتك تُبنى هنا مع كل إجابة. اضغط «اعرض الخطة» لتراها كاملة.','Your plan grows here with each answer. Tap «Show plan» to see all of it.']},
+  {k:'t-budget',on:'tool',el:'.cost-state,[data-cost]',when:()=>R.t==='budget',t:['«تقديري» رقم قدّرناه لك. عدّله عندما يصلك الرقم الحقيقي، فتصبح الميزانية أدق.','«Estimated» is a figure we guessed for you. Change it when you get the real one and the budget gets sharper.']},
+  {k:'t-items',on:'tool',el:'#iS',when:()=>R.t==='items',t:['كل مصنع فاتورة: اكتب اسم المصنع فتتجمّع أصنافه معًا.','One invoice per factory: type the factory name and its items group together.']}
+];
+const TIPST=Object.assign({seen:[],off:false},ST.get('tips',{}));let tipShown=0,tipTimer=0;
+const tipSave=()=>ST.set('tips',TIPST);
+function tipClose(mark){const b=$('.tip');if(!b)return;if(mark)TIPST.seen.push(b.dataset.k),tipSave();b.remove();$$('.tip-target').forEach(x=>x.classList.remove('tip-target'))}
+function tipPlace(b,el){const r=el.getBoundingClientRect(),w=Math.min(300,innerWidth-24),below=r.bottom+150<innerHeight||r.top<170;
+  b.style.width=w+'px';let x=r.left+r.width/2-w/2;x=Math.max(12,Math.min(innerWidth-w-12,x));b.style.left=x+'px';
+  b.style.top=(below?r.bottom+12:r.top-12-b.offsetHeight)+'px';b.classList.toggle('above',!below);
+  b.style.setProperty('--ax',Math.max(18,Math.min(w-18,r.left+r.width/2-x))+'px')}
+function tipNext(){clearTimeout(tipTimer);tipClose(false);if(TIPST.off||tipShown>=3)return;
+  tipTimer=setTimeout(()=>{if($('.pop-wrap')||$('.tip'))return;
+    const tip=TIPS.find(t=>t.on===R.s&&!TIPST.seen.includes(t.k)&&(!t.when||t.when())&&(()=>{const e=$(t.el);if(!e)return false;const r=e.getBoundingClientRect();return r.width>0&&r.top>=56&&r.bottom<=innerHeight-60})());
+    if(!tip)return;const el=$(tip.el);tipShown++;
+    const b=document.createElement('div');b.className='tip';b.dataset.k=tip.k;b.setAttribute('role','status');b.dir=L==='ar'?'rtl':'ltr';
+    b.innerHTML=`<span class="tip-seal" aria-hidden="true">采</span><p>${T(...tip.t)}</p><div class="tip-row"><button type="button" class="btn sm" data-tip="ok">${T('فهمت','Got it')}</button><button type="button" class="skip" data-tip="off">${T('أوقف النصائح','Stop tips')}</button></div>`;
+    document.body.append(b);el.classList.add('tip-target');tipPlace(b,el);
+    b.querySelector('[data-tip=ok]').onclick=()=>{tipClose(true);tipNext()};
+    b.querySelector('[data-tip=off]').onclick=()=>{TIPST.off=true;tipSave();tipClose(true);toast(T('أوقفتُ النصائح. تعيدها من «المكتبة والمساعدة».','Tips stopped. Turn them back on in Library & help.'))};
+    const follow=()=>{if(!el.isConnected)return tipClose(false);tipPlace(b,el)};addEventListener('scroll',follow,{passive:true});addEventListener('resize',follow);
+    el.addEventListener('click',()=>tipClose(true),{once:true});
+  },1300)}
 
 /* ============ memory and smart sentences ============
    A small memory on the phone (tb2_mem): what happened on each order and when, what the plan looked like at the last visit,
@@ -1580,7 +1492,6 @@ function stageDone(o,i,date,override=false){
   if(key)askPayment(o,key);else afterUpdate(o,T(`سُجّلت المرحلة: ${stageName(i)}`,`Stage recorded: ${stageName(i)}`));
 }
 const PM_NOTES={
-  assistant:['مساعد قائم على قواعد مكتوبة يقرأ بيانات المشروع نفسها: نموذج أولي لمساعد إدارة مشاريع، شفاف وبلا إنترنت، لا يغيّر الخطة إلا بتأكيد التاجر.','A rule-based assistant over the same project data: a prototype of an AI project assistant, transparent and offline; it changes the plan only after the trader confirms.'],
   program:['كل طلبية مشروع بخطته، والطلبيات معًا برنامج: نعرض للتاجر التعارض فقط (المال، والشحن، وطاقة المصنع) دون مخطط متداخل.','Each order is a project with its own plan; together they form a program. The trader sees only real conflicts over shared resources (cash, freight, supplier capacity), never an overlapping chart.'],
   items:['نطاق المنتج مفصّلًا بالأصناف ومجمّعًا حسب المورد، مثل قائمة مواد مبسطة. كل مورد حزمة عمل في الشراء.','Product scope broken down by item and grouped by supplier, like a simple bill of materials. Each supplier is a procurement work package.'],
   report:['انحراف مبسّط يبيّن أثر التأخير على موعد الاستلام دون حساب القيمة المكتسبة.','Simple variance shows how a delay changes expected receipt without requiring earned value data.'],
@@ -2028,6 +1939,7 @@ function vAlerts(m){const A=allAlerts(),can='Notification' in window;
   $$('[data-go]').forEach(b=>b.onclick=()=>{const [id,t]=b.dataset.go.split('|');go('tool',{id,t})});
   $('#nOn').onclick=()=>{const msg=s=>$('#nMsg').textContent=s;if(!can)return msg(T('المتصفح لا يدعم الإشعارات.','This browser does not support notifications.'));
    try{Notification.requestPermission().then(p=>{if(p==='granted'){notif=true;ST.set('notif',true);try{new Notification(T('سيد مشتروات','Mr. Purchase'),{body:T(`لديك ${A.length} تنبيه`,`You have ${A.length} alert(s)`)})}catch(e){}msg(T('تم التفعيل.','Enabled.'))}else msg(T('لم يُسمح بالإشعارات هنا. ستعمل من الرابط العام.','Not allowed here; they will work from the public link.'))}).catch(()=>msg(T('غير متاح هنا.','Not available here.')))}catch(e){msg(T('غير متاح هنا.','Not available here.'))}}}
+function tipsToggle(){TIPST.off=!TIPST.off;if(!TIPST.off){TIPST.seen=[];tipShown=0}tipSave();render();toast(TIPST.off?T('أوقفتُ النصائح','Tips off'):T('ستظهر النصائح من جديد','Tips will show again'))}
 function vMore(m){
   m.innerHTML=`<h1>${T('المكتبة والمساعدة','Library & help')}</h1><div class="tools">${[
     ['lib','book',T('المكتبة','Library'),T('الموردون والمنتجات وتقويم المصانع والقاموس','Suppliers, products, factory calendar and dictionary')],
@@ -2035,9 +1947,10 @@ function vMore(m){
     ['about','note',T('عن الأداة','About this tool'),'About this tool · English']
   ].map(([key,icon,label,sub])=>`<button class="tool" type="button" data-m="${key}" style="--c:var(--brand)">${ic(icon)}<b>${label}</b><span>${sub}</span></button>`).join('')}</div>
   <div class="row"><button type="button" class="chipbtn" id="pmToggle" aria-pressed="${PM}">${PM?T('عرض التاجر','Trader view'):T('عرض إدارة المشاريع','PM view')}</button>
-  <a class="chipbtn" href="#pm" lang="en">Open the PM example in English</a></div>${credit()}`;
+  <a class="chipbtn" href="#pm" lang="en">Open the PM example in English</a><button type="button" class="chipbtn" id="tipsT">${TIPST.off?T('أعِد النصائح','Turn tips on'):T('أوقف النصائح','Turn tips off')}</button></div>${credit()}`;
   $$('[data-m]').forEach(b=>b.onclick=()=>go(b.dataset.m));
   $('#pmToggle').onclick=()=>setPM(!PM);
+  $('#tipsT').onclick=tipsToggle;
 }
 function vAbout(m){
   const sections=[
@@ -2051,7 +1964,7 @@ function vAbout(m){
     ${sections.slice(0,2).map(([h,p])=>`<section class="card"><h2>${h}</h2><p>${p}</p></section>`).join('')}
     <section class="card"><h2>How the method is tailored</h2>
       <p>Tailoring is a PMBOK 7 principle. Mr. Purchase applies it to a one-person import business. The trader and PM views share the same order data.</p>
-      <dl class="pm-map">${TOOLS.map(t=>`<dt>${t.n.en}</dt><dd>${PM_NOTES[t.k][1]}</dd>`).join('')}<dt>Project Status Report</dt><dd>${PM_NOTES.report[1]}</dd><dt>Assistant: “Ask Mr. Purchase”</dt><dd>${PM_NOTES.assistant[1]}</dd></dl>
+      <dl class="pm-map">${TOOLS.map(t=>`<dt>${t.n.en}</dt><dd>${PM_NOTES[t.k][1]}</dd>`).join('')}<dt>Project Status Report</dt><dd>${PM_NOTES.report[1]}</dd></dl>
     </section>
     ${sections.slice(2).map(([h,p])=>`<section class="card"><h2>${h}</h2><p>${p}</p></section>`).join('')}
     <a class="btn" href="#pm">Open the example order in PM view</a><a class="btn ghost" href="#author">Meet the designer</a>${credit('en')}</article>`;
